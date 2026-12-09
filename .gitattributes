@@ -1,0 +1,7 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.bin binary
+*.apk binary
+*.png binary
+*.ico binary

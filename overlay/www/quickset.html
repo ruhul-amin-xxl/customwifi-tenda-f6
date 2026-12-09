@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b14">
+<meta name="format-detection" content="telephone=no">
+<title>Setup Wizard — CustomWiFi Tenda F6 Minimal OS</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body class="login-page">
+<main class="wrap">
+  <div class="card hero">
+    <div class="page-head">
+      <div>
+        <h1>CustomWiFi Quick Setup Wizard</h1>
+        <p>Configure operating mode (Router / WISP / Repeater / AP), WAN connection, and 2.4 GHz Wi-Fi in one step</p>
+      </div>
+      <a href="./index.html" class="btn sec sm">Skip to Full Console</a>
+    </div>
+
+    <form id="f-wiz" novalidate>
+      <h3>1. Operating Mode</h3>
+      <div class="row">
+        <label for="wz-mode">Router Role</label>
+        <div class="field-col">
+          <select id="wz-mode">
+            <option value="disabled">Standard WAN Router (Ethernet WAN Cable — Main Router Sees Only "router")</option>
+            <option value="wisp">Private Wireless Router / WISP (Wi-Fi Uplink — Main Router Sees Only "router")</option>
+            <option value="client+ap">Universal Repeater (Transparent Wi-Fi Bridge)</option>
+            <option value="ap">Access Point (Transparent Wired Bridge)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Ethernet WAN Settings (when Router Role = disabled) -->
+      <div id="wz-wan-box">
+        <div class="row">
+          <label for="wz-wan">WAN Connection Type</label>
+          <div class="field-col">
+            <select id="wz-wan">
+              <option value="dhcp">Dynamic IP (DHCP)</option>
+              <option value="pppoe">PPPoE (ISP Username &amp; Password)</option>
+              <option value="static">Static IP</option>
+            </select>
+          </div>
+        </div>
+        <div id="wz-pppoe" class="hide" hidden>
+          <div class="row">
+            <label for="wz-puser">PPPoE Username</label>
+            <div class="field-col"><input id="wz-puser" type="text" maxlength="128" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          </div>
+          <div class="row">
+            <label for="wz-ppass">PPPoE Password</label>
+            <div class="field-col"><input id="wz-ppass" type="password" maxlength="128"></div>
+          </div>
+        </div>
+        <div id="wz-static" class="hide" hidden>
+          <div class="row"><label for="wz-ip">IPv4 Address</label><div class="field-col"><input id="wz-ip" type="text" inputmode="decimal" placeholder="192.168.1.10"></div></div>
+          <div class="row"><label for="wz-mask">Subnet Mask</label><div class="field-col"><input id="wz-mask" type="text" inputmode="decimal" value="255.255.255.0"></div></div>
+          <div class="row"><label for="wz-gw">Default Gateway</label><div class="field-col"><input id="wz-gw" type="text" inputmode="decimal" placeholder="192.168.1.1"></div></div>
+          <div class="row"><label for="wz-dns1">Primary DNS</label><div class="field-col"><input id="wz-dns1" type="text" inputmode="decimal" placeholder="1.1.1.1"></div></div>
+        </div>
+      </div>
+
+      <!-- Wireless Uplink Settings (when Router Role = wisp or client+ap) -->
+      <div id="wz-relay-box" class="hide" hidden>
+        <div class="mb-sm">
+          <button id="wz-scan" type="button" class="btn sec sm">Scan Main Router Wi-Fi</button>
+        </div>
+        <div id="wz-scan-wrap" class="tbl-wrap mb-sm hide" hidden>
+          <table>
+            <thead><tr><th>Pick</th><th>SSID</th><th>Ch</th><th>Security</th><th>Signal</th></tr></thead>
+            <tbody id="wz-scan-rows"></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <label for="wz-up-ssid">Upstream Wi-Fi SSID</label>
+          <div class="field-col"><input id="wz-up-ssid" type="text" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+        </div>
+        <div class="row">
+          <label for="wz-up-pwd">Upstream Password</label>
+          <div class="field-col"><input id="wz-up-pwd" type="password" maxlength="64"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+      <h3>2. Your Local 2.4 GHz Wi-Fi &amp; Console Password</h3>
+      <div class="row">
+        <label for="wz-ssid">Local Wi-Fi Name (SSID)</label>
+        <div class="field-col"><input id="wz-ssid" type="text" maxlength="32" value="CustomWiFi" autocapitalize="none" autocorrect="off" spellcheck="false" required></div>
+      </div>
+      <div class="row">
+        <label for="wz-wpwd">Local Wi-Fi Password</label>
+        <div class="field-col"><input id="wz-wpwd" type="password" maxlength="63" placeholder="8–63 characters (leave blank for open)"></div>
+      </div>
+      <div class="row">
+        <label for="wz-apwd">Console Admin Password</label>
+        <div class="field-col"><input id="wz-apwd" type="password" maxlength="32" placeholder="Optional (4–32 chars, blank keeps current)"></div>
+      </div>
+
+      <p id="wz-msg" class="err mb-sm" role="alert"></p>
+      <div class="inline mt-md">
+        <button id="wz-save" type="submit" class="btn">Complete Setup &amp; Apply</button>
+        <a href="./index.html" class="btn sec">Return to Console</a>
+      </div>
+    </form>
+  </div>
+
+  <footer>
+    <span>Tenda F6 Minimal OS &middot; Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
+    <span>Created by Ruhul Amin Bokshi</span>
+  </footer>
+</main>
+<script src="./crypto.js"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function hide(el, h) { if (!el) return; if (h) { el.classList.add("hide"); el.hidden = true; } else { el.classList.remove("hide"); el.hidden = false; } }
+  function encForm(o) {
+    var a = [];
+    for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) a.push(encodeURIComponent(k) + "=" + encodeURIComponent(o[k] == null ? "" : o[k]));
+    return a.join("&");
+  }
+  function xhr(m, u, b, ok, err) {
+    var x = new XMLHttpRequest();
+    x.open(m, u, true);
+    if (b != null) x.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      if (x.status >= 200 && x.status < 400) { if (ok) ok(x.responseText); }
+      else if (err) err();
+    };
+    x.send(b != null ? MinCrypto.encodePostBody(b) : null);
+  }
+
+  var picked = { mac: "", sec: "wpa&wpa2", ch: "1" };
+
+  function syncUi() {
+    var mode = $("wz-mode").value;
+    hide($("wz-wan-box"), mode !== "disabled");
+    hide($("wz-relay-box"), mode !== "wisp" && mode !== "client+ap");
+    var wt = $("wz-wan").value;
+    hide($("wz-pppoe"), wt !== "pppoe");
+    hide($("wz-static"), wt !== "static");
+  }
+  $("wz-mode").onchange = syncUi;
+  $("wz-wan").onchange = syncUi;
+
+  xhr("GET", "goform/getWifi?random=" + Math.random() + "&modules=wifiBasicCfg", null, function (t) {
+    try {
+      var d = JSON.parse(t);
+      if (d.wifiBasicCfg && d.wifiBasicCfg.wifiSSID) $("wz-ssid").value = d.wifiBasicCfg.wifiSSID;
+      if (d.wifiBasicCfg && d.wifiBasicCfg.wifiPwd) $("wz-wpwd").value = d.wifiBasicCfg.wifiPwd;
+    } catch (e) {}
+  });
+  xhr("GET", "goform/getWifiRelay?random=" + Math.random() + "&modules=wifiRelay", null, function (t) {
+    try {
+      var r = (JSON.parse(t) || {}).wifiRelay || {};
+      if (r.wifiRelayType) $("wz-mode").value = r.wifiRelayType;
+      if (r.wifiRelaySSID) $("wz-up-ssid").value = r.wifiRelaySSID;
+      if (r.wifiRelayPwd) $("wz-up-pwd").value = r.wifiRelayPwd;
+      picked.mac = r.wifiRelayMAC || "";
+      picked.sec = (r.wifiRelaySecurityMode || "none").toLowerCase();
+      picked.ch = r.wifiRelayChannel || "1";
+      syncUi();
+    } catch (e) {}
+  });
+
+  $("wz-scan").onclick = function () {
+    $("wz-scan").disabled = true;
+    xhr("GET", "goform/getWifiRelay?random=" + Math.random() + "&modules=wifiScan", null, function (t) {
+      $("wz-scan").disabled = false;
+      var list = [];
+      try { list = (JSON.parse(t) || {}).wifiScan || []; } catch (e) {}
+      var tb = $("wz-scan-rows");
+      while (tb.firstChild) tb.removeChild(tb.firstChild);
+      hide($("wz-scan-wrap"), false);
+      for (var i = 0; i < list.length; i++) {
+        (function (ap) {
+          var tr = document.createElement("tr");
+          var td0 = document.createElement("td");
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "btn sec sm"; b.textContent = "Select";
+          b.onclick = function () {
+            $("wz-up-ssid").value = ap.wifiScanSSID || "";
+            picked.mac = ap.wifiScanMAC || "";
+            picked.sec = (ap.wifiScanSecurityMode || "none").toLowerCase();
+            picked.ch = ap.wifiScanChannel || "1";
+          };
+          td0.appendChild(b); tr.appendChild(td0);
+          var vals = [ap.wifiScanSSID || "(hidden)", ap.wifiScanChannel || "-", ap.wifiScanSecurityMode || "none", (ap.wifiScanSignalStrength || "") + " dBm"];
+          for (var c = 0; c < vals.length; c++) {
+            var td = document.createElement("td"); td.textContent = vals[c]; tr.appendChild(td);
+          }
+          tb.appendChild(tr);
+        })(list[i]);
+      }
+    }, function () { $("wz-scan").disabled = false; });
+  };
+
+  $("f-wiz").onsubmit = function (ev) {
+    ev.preventDefault();
+    var msg = $("wz-msg"); msg.textContent = "";
+    var mode = $("wz-mode").value;
+    var ssid = $("wz-ssid").value.trim();
+    var wpwd = $("wz-wpwd").value;
+    var apwd = $("wz-apwd").value;
+    if (!ssid) { msg.textContent = "Enter a local Wi-Fi SSID."; return; }
+    if (wpwd && wpwd.length < 8) { msg.textContent = "Wi-Fi password must be 8–63 characters (or blank for open)."; return; }
+    if (apwd && apwd.length < 4) { msg.textContent = "Admin password must be 4–32 characters."; return; }
+    if ((mode === "wisp" || mode === "client+ap") && !$("wz-up-ssid").value.trim()) {
+      msg.textContent = "Scan and select your main router Wi-Fi SSID."; return;
+    }
+
+    $("wz-save").disabled = true;
+    var applyRelayOrFinish = function () {
+      if (mode === "disabled") {
+        var wt = $("wz-wan").value;
+        var payload = {
+          module1: "wanType", wanType: wt,
+          wanPPPoEUser: $("wz-puser").value, wanPPPoEPwd: $("wz-ppass").value,
+          wanIP: $("wz-ip").value.trim(), wanMask: $("wz-mask").value.trim(),
+          wanGateway: $("wz-gw").value.trim(), wanDns1: $("wz-dns1").value.trim(), wanDns2: "",
+          module2: "wifiBasicCfg", wifiSSID: ssid,
+          wifiSecurityMode: wpwd ? "wpa&wpa2" : "none", wifiPwd: wpwd, wifiHideSSID: "false"
+        };
+        if (apwd) { payload.module3 = "loginAuth"; payload.newPwd = MinCrypto.encodeBase64Utf8(apwd); }
+        xhr("POST", "goform/setWizard", encForm(payload), function () {
+          xhr("POST", "goform/setWifiRelay", encForm({ module1: "wifiRelay", wifiRelayType: "disabled" }), function () {
+            msg.className = "ok mb-sm";
+            msg.textContent = "Setup saved! Router is restarting (~35s)…";
+            setTimeout(function () { location.href = "http://__LOGIN_DOMAIN__/"; }, 34000);
+          });
+        });
+      } else {
+        var wfPay = {
+          module1: "wifiEn", wifiEn: "true",
+          module2: "wifiBasicCfg", wifiSSID: ssid,
+          wifiSecurityMode: wpwd ? "wpa&wpa2" : "none", wifiPwd: wpwd, wifiHideSSID: "false"
+        };
+        xhr("POST", "goform/setWifi", encForm(wfPay), function () {
+          var nextRelay = function () {
+            xhr("POST", "goform/setWifiRelay", encForm({
+              module1: "wifiRelay",
+              wifiRelayType: mode,
+              wifiRelaySSID: $("wz-up-ssid").value.trim(),
+              wifiRelayMAC: picked.mac,
+              wifiRelaySecurityMode: picked.sec,
+              wifiRelayChannel: picked.ch,
+              wifiRelayPwd: $("wz-up-pwd").value
+            }), function () {
+              msg.className = "ok mb-sm";
+              msg.textContent = "Setup saved! Router is restarting (~35s)…";
+              setTimeout(function () { location.href = mode === "wisp" ? "http://192.168.2.1/" : "http://__LOGIN_DOMAIN__/"; }, 35000);
+            });
+          };
+          if (apwd) {
+            xhr("POST", "goform/setSysTools", encForm({ module1: "loginAuth", newPwd: MinCrypto.encodeBase64Utf8(apwd) }), nextRelay, nextRelay);
+          } else {
+            nextRelay();
+          }
+        });
+      }
+    };
+    applyRelayOrFinish();
+  };
+  syncUi();
+})();
+</script>
+</body>
+</html>

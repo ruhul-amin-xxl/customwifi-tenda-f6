@@ -1,0 +1,28 @@
+# Proprietary vendor stock binaries & local research dumps
+stock_fw/
+research/
+
+# Personal router config backups, SPI dumps, and syslogs (NEVER commit!)
+*.cfg
+*.log
+*backup*.bin
+*dump*.bin
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Android / Gradle build caches & local SDK paths
+mobile-app/.gradle/
+mobile-app/build/
+mobile-app/app/build/
+mobile-app/local.properties
+*.keystore
+*.jks
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

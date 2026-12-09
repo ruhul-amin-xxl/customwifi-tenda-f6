@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b14">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CustomWiFi — Tenda F6 Minimal OS</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body class="login-page">
+<main class="login-center">
+  <div class="login-card">
+    <div class="login-head">
+      <span class="brand-ico lg" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/>
+        </svg>
+      </span>
+      <div>
+        <h1 class="login-title">CustomWiFi</h1>
+        <p class="login-sub">Tenda F6 Minimal OS &middot; Router Console</p>
+      </div>
+    </div>
+
+    <form id="f-login" method="post" action="/login/Auth" novalidate>
+      <label for="pwd-in" class="field-lbl">Administrator Password</label>
+      <div class="pwd-wrap w-full mb-sm">
+        <input id="pwd-in" type="password" maxlength="32" placeholder="Enter router password" autocomplete="current-password" required autofocus>
+        <button id="btn-eye" class="eye-btn" type="button" aria-pressed="false">Show</button>
+      </div>
+      <p id="err" class="err mb-sm" role="alert"></p>
+      <button id="btn-go" type="submit" class="btn w-full">Sign In to Console</button>
+    </form>
+
+    <div class="login-foot">
+      <span>Local Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
+      <span>Created by Ruhul Amin Bokshi</span>
+    </div>
+  </div>
+</main>
+<script src="./crypto.js"></script>
+<script>
+(function () {
+  var salt = null;
+  var pendingSubmit = false;
+  var errEl = document.getElementById("err");
+  var pwdIn = document.getElementById("pwd-in");
+  var eye = document.getElementById("btn-eye");
+  var btnGo = document.getElementById("btn-go");
+
+  eye.onclick = function () {
+    var show = pwdIn.type === "password";
+    pwdIn.type = show ? "text" : "password";
+    eye.textContent = show ? "Hide" : "Show";
+    eye.setAttribute("aria-pressed", show ? "true" : "false");
+  };
+
+  var q = (location.search || "").replace(/^\?/, "");
+  if (q === "1") errEl.textContent = "Incorrect administrator password.";
+  else if (q === "2" || q === "3") errEl.textContent = "Maximum 4 concurrent admin sessions reached.";
+  else if (/^1[0-4]$/.test(q)) {
+    var left = parseInt(q, 10) - 10;
+    errEl.textContent = left > 0 ? ("Incorrect password (" + left + " attempt(s) remaining).") : "Locked for 3 minutes after 5 failed attempts.";
+  }
+
+  function fetchSalt(cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "goform/getstok?random=" + Math.random(), true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            var d = JSON.parse(xhr.responseText);
+            salt = (d && d.random) || "";
+            if (salt) MinCrypto.setRandom(salt);
+          } catch (e) { salt = ""; }
+        } else {
+          salt = "";
+        }
+        if (cb) cb();
+      }
+    };
+    xhr.send(null);
+  }
+  fetchSalt();
+
+  function doLogin() {
+    var raw = pwdIn.value;
+    if (!raw) { errEl.textContent = "Please enter your password."; return; }
+    btnGo.disabled = true;
+    btnGo.setAttribute("aria-busy", "true");
+    var finish = function () {
+      var hash = MinCrypto.hexMd5(MinCrypto.encodeBase64Utf8(raw) + (salt || ""));
+      var form = document.createElement("form");
+      form.method = "POST";
+      form.action = "/login/Auth";
+      var inp = document.createElement("input");
+      inp.type = "hidden";
+      if (MinCrypto.aesEnabled) {
+        inp.name = "__enc";
+        inp.value = MinCrypto.encryptWire("password=" + encodeURIComponent(hash));
+      } else {
+        inp.name = "password";
+        inp.value = hash;
+      }
+      form.appendChild(inp);
+      document.body.appendChild(form);
+      form.submit();
+    };
+    if (salt === null) {
+      if (!pendingSubmit) { pendingSubmit = true; fetchSalt(finish); }
+    } else {
+      finish();
+    }
+  }
+
+  document.getElementById("f-login").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    doLogin();
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Local router web UI runs over LAN HTTP (http://customwifi.com/ and RFC1918 LAN IPs) -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
