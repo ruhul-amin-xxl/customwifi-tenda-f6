@@ -1,0 +1,115 @@
+name: Temporary unpack v1.4.0
+
+on:
+  push:
+    branches: [main]
+    paths: ["customwifi-tenda-f6-v1.4.0.zip"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unpack-v1.4.0
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate, unpack, commit and remove temporary files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="customwifi-tenda-f6-v1.4.0.zip"
+          PREFIX="customwifi-tenda-f6-vnext"
+          WORKFLOW=".github/workflows/unpack-v1.4.0.yml"
+          test -f "$ZIP"
+          rm -rf /tmp/v140
+          mkdir -p /tmp/v140
+          python3 - "$ZIP" "$PREFIX" <<'PY'
+          import stat, sys, zipfile
+          zpath, prefix = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(zpath) as z:
+              names = z.namelist()
+              print(f"zip entries: {len(names)}")
+              bad = []
+              for info in z.infolist():
+                  name = info.filename
+                  mode = (info.external_attr >> 16) & 0o170000
+                  if name != prefix + "/" and not name.startswith(prefix + "/"):
+                      bad.append(f"outside prefix: {name}")
+                  rel = name[len(prefix) + 1:] if name.startswith(prefix + "/") else name
+                  if rel.startswith("/") or ".." in rel.split("/") or "\\" in rel:
+                      bad.append(f"unsafe path: {name}")
+                  if mode == stat.S_IFLNK:
+                      bad.append(f"symlink: {name}")
+                  if info.file_size > 95 * 1024 * 1024:
+                      bad.append(f"file over 95 MiB: {name} ({info.file_size} bytes)")
+              if bad:
+                  print("\n".join(bad))
+                  sys.exit(1)
+          PY
+          unzip -q "$ZIP" -d /tmp/v140
+          SRC="/tmp/v140/$PREFIX"
+          test -f "$SRC/README.md"
+          test ! -e "$SRC/.git"
+          echo "Top level in zip:"
+          find "$SRC" -mindepth 1 -maxdepth 1 -printf '%f\n' | sort
+          FILE_COUNT=$(find "$SRC" -type f | wc -l)
+          echo "Files in zip tree: $FILE_COUNT"
+          if [ "$FILE_COUNT" -lt 20 ]; then
+            echo "::error::Zip tree has suspiciously few files"
+            exit 1
+          fi
+          if ! grep -qs "1\\.4\\.0" "$SRC/README.md" && ! grep -qs "1\\.4\\.0" "$SRC/CHANGELOG.md"; then
+            echo "::error::No 1.4.0 mention in README.md or CHANGELOG.md"
+            exit 1
+          fi
+          python3 - "$SRC" <<'PY'
+          import os, re, sys, urllib.parse
+          root = sys.argv[1]
+          text = open(os.path.join(root, "README.md"), encoding="utf-8", errors="replace").read()
+          refs = re.findall(r'!\[[^\]]*\]\(([^)\s]+)', text)
+          refs += re.findall(r'<img[^>]+src=["\']([^"\']+)', text, re.I)
+          missing = []
+          for ref in refs:
+              ref = ref.strip("<>")
+              if re.match(r'^[a-z][a-z0-9+.-]*:', ref, re.I) or ref.startswith("//") or ref.startswith("#"):
+                  continue
+              path = urllib.parse.unquote(ref.split("#")[0].split("?")[0])
+              if path and not os.path.exists(os.path.join(root, path)):
+                  missing.append(ref)
+          print("README image refs:", refs)
+          if missing:
+              print("Missing README images:", missing)
+              sys.exit(1)
+          PY
+          rsync -a --delete --dry-run --itemize-changes --exclude=.git/ --exclude="$ZIP" --exclude="$WORKFLOW" "$SRC/" ./ > /tmp/rsync.txt
+          grep '^\*deleting' /tmp/rsync.txt > /tmp/deletions.txt || true
+          echo "Existing files that would be deleted:"
+          cat /tmp/deletions.txt
+          DEL_COUNT=$(wc -l < /tmp/deletions.txt)
+          echo "Deletion count: $DEL_COUNT"
+          if [ "$DEL_COUNT" -gt 30 ]; then
+            echo "::error::Too many deletions; stopping for manual review"
+            exit 1
+          fi
+          rsync -a --delete --exclude=.git/ --exclude="$ZIP" --exclude="$WORKFLOW" "$SRC/" ./
+          rm -f "$ZIP" "$WORKFLOW"
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          echo "Staged changes:"
+          git status --short
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "::error::No changes to commit"
+            exit 1
+          fi
+          git commit -m "v1.4.0: native Android app with 10 themes, Archer-style UI, night mode, 15-min session"
+          git push origin HEAD:main
