@@ -2,12 +2,5 @@
 <resources>
     <string name="app_name">CustomWiFi</string>
     <string name="subtitle">Tenda F6 Minimal OS</string>
-    <string name="default_url">http://customwifi.com/</string>
-    <string name="connecting">Searching for router…</string>
-    <string name="offline_title">Router Not Found</string>
-    <string name="offline_hint">Connect your phone to your Tenda F6 Wi-Fi network. If using Repeater mode or Android Private DNS, enter your router IP below (for example 192.168.0.108) or tap Auto-Find.</string>
-    <string name="btn_autofind">Auto-Find Router</string>
-    <string name="btn_connect">Connect</string>
-    <string name="host_hint">customwifi.com or 192.168.0.1</string>
     <string name="credit">Created by Ruhul Amin Bokshi</string>
 </resources>

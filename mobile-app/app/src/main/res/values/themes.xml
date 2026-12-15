@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.CustomWiFi" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/accent_cyan</item>
-        <item name="colorOnPrimary">@color/bg_dark</item>
-        <item name="colorSurface">@color/surface_dark</item>
-        <item name="android:colorBackground">@color/bg_dark</item>
-        <item name="android:statusBarColor">@color/surface_dark</item>
-        <item name="android:navigationBarColor">@color/surface_dark</item>
+    <style name="Theme.CustomWiFi" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#E31E24</item>
+        <item name="android:windowBackground">#F7F7F8</item>
+        <item name="android:statusBarColor">#F7F7F8</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

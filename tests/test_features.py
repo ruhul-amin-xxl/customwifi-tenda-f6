@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.3.0 feature-complete UI tests: Feature Hub, control wiring, endpoints.
+"""v1.4.0 feature-complete UI tests: Feature Hub, control wiring, endpoints.
 
 Static checks only: every listed control must exist in index.html, every
 endpoint must be referenced by app.js/index.html, and every hub tile must
@@ -162,13 +162,13 @@ class TestControlsWired(unittest.TestCase):
 class TestVersionAndSize(unittest.TestCase):
     def test_version_bumped_everywhere(self):
         for name in ("index.html", "login.html"):
-            self.assertIn("v1.3.0", read(name), name)
+            self.assertIn("v1.4.0", read(name), name)
         for name in ("index.html", "login.html", "quickset.html"):
             txt = read(name)
-            self.assertIn("?v=130", txt, name)
-            self.assertNotIn("?v=120", txt, name)
-            self.assertNotIn("v1.2.0", txt, name)
-        self.assertIn("tenda-f6-shell-v130", read("sw.js"))
+            self.assertIn("?v=140", txt, name)
+            self.assertNotIn("?v=130", txt, name)
+            self.assertNotIn("v1.3.0", txt, name)
+        self.assertIn("tenda-f6-shell-v140", read("sw.js"))
 
     def test_overlay_fits_v120_base_romfs_capacity(self):
         base = ROOT / "out" / "tenda-f6-minimal-os-v1.2.0.bin"
@@ -196,3 +196,23 @@ class TestVersionAndSize(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestNightModeAndTealTheme(unittest.TestCase):
+    def test_night_mode_toggle_wired_and_persisted(self):
+        index = read("index.html")
+        self.assertIn('id="btn-theme"', index)
+        self.assertIn('id="btn-theme-mob"', index)
+        app = read("app.js")
+        self.assertIn("cw-theme", app)
+        self.assertIn("data-theme", app)
+        self.assertIn("localStorage", app)
+        login = read("login.html")
+        self.assertIn('id="btn-theme"', login)
+        self.assertIn("cw-theme", login)
+
+    def test_dark_theme_css_and_teal_palette(self):
+        css = read("style.css")
+        self.assertIn("[data-theme=dark]", css)
+        self.assertIn("#0097a7", css)  # teal primary (Archer-style arrangement)
+        self.assertNotIn("#e4002b", css)  # old crimson primary gone

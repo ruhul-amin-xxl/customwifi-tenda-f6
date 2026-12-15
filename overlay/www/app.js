@@ -77,8 +77,7 @@
     ["6400", "50 Mbps (6.25 MB/s)"],
     ["custom", "Custom (KB/s)…"]
   ];
-  /* ---- Safe DOM Helpers ---- */
-  function $(id) {
+    function $(id) {
     return document.getElementById(id);
   }
   function setHidden(el, hide) {
@@ -133,8 +132,7 @@
       dlEl.appendChild(node);
     }
   }
-  /* ---- Toast Live Region ---- */
-  var toastTimer = null;
+    var toastTimer = null;
   function toast(msg, kind) {
     var t = $("toast");
     if (!t) return;
@@ -149,8 +147,7 @@
       setHidden(t, true);
     }, 4000);
   }
-  /* ---- Validators & Formatters ---- */
-  function isIp(s) {
+    function isIp(s) {
     if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(s || "")) return false;
     var p = s.split(".");
     for (var i = 0; i < 4; i++) {
@@ -237,8 +234,7 @@
     }
     return out.join("&");
   }
-  /* ---- XHR API Client ---- */
-  function setBusy(btn, busy) {
+    function setBusy(btn, busy) {
     if (!btn) return;
     btn.disabled = !!busy;
     if (busy) btn.setAttribute("aria-busy", "true");
@@ -372,8 +368,7 @@
       toast("Operation failed (code " + code + ").", "err");
     }
   }
-  /* ---- Accessible Modal ---- */
-  function openModal(opts) {
+    function openModal(opts) {
     var backdrop = $("modal-confirm");
     state.modalReturnFocus = document.activeElement;
     state.modalOnOk = opts.onConfirm || null;
@@ -410,8 +405,7 @@
       state.modalReturnFocus.focus();
     }
   }
-  /* ---- ARIA Tab Controller + Dirty Guard ---- */
-  function requestTabSwitch(targetTab, after) {
+    function requestTabSwitch(targetTab, after) {
     if (targetTab === state.tab) { if (after) after(); return; }
     if (state.dirtyPanels[state.tab]) {
       openModal({
@@ -527,8 +521,7 @@
     else if (name === "wifi") { loadWifi(); loadRelay(); }
     else if (name === "system") { loadSystem(); loadFirewallPanel(); loadParentControl(); }
   }
-  /* ---- PANEL 1: OVERVIEW ---- */
-  function showStatusSkeletons() {
+    function showStatusSkeletons() {
     renderStats($("dl-status"), [
       { label: "Active Devices", skeleton: true },
       { label: "Live Download", skeleton: true },
@@ -587,8 +580,7 @@
       }
     });
   }
-  /* ---- PANEL 2: DEVICES & BANDWIDTH QOS ---- */
-  function fmtLimitVal(v) {
+    function fmtLimitVal(v) {
     var n = parseInt(v, 10);
     return (!n || n >= 38401) ? "" : String(n);
   }
@@ -828,8 +820,7 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-  /* ---- Static DHCP IP Reservations ---- */
-  function renderStaticTable() {
+    function renderStaticTable() {
     var tbody = $("static-rows");
     clearEl(tbody);
     setHidden($("static-empty"), state.staticList.length > 0);
@@ -924,8 +915,7 @@
       }
     });
   }
-  /* ---- PANEL 3: WAN & NAT ---- */
-  function toggleWanFields() {
+    function toggleWanFields() {
     var t = $("wan-type").value;
     setHidden($("wan-pppoe"), t !== "pppoe");
     setHidden($("wan-static"), t !== "static");
@@ -1093,8 +1083,7 @@
       ddnsPwd: $("ddns-pass").value
     }, function (res) { handleSaveResp(res, "wan", loadNatPanel); });
   }
-  /* ---- PANEL 4: WIRELESS & OPERATING MODE ---- */
-  function syncWifiPasswordRules() {
+    function syncWifiPasswordRules() {
     var open = $("wf-sec").value === "none";
     setHidden($("wf-pwd-row"), open);
     if (open) $("wf-pwd").removeAttribute("minlength");
@@ -1314,8 +1303,7 @@
       }
     });
   }
-  /* ---- PANEL 5: SYSTEM & SECURITY ---- */
-  function loadSystem() {
+    function loadSystem() {
     apiGet("goform/getSysTools?random=" + Math.random() + "&modules=" + encodeURIComponent("loginAuth,lanCfg,softWare,wifiRelay,sysTime"), function (d) {
       var la = d.loginAuth || {}, lc = d.lanCfg || {}, sw = d.softWare || {}, wr = d.wifiRelay || {}, st = d.sysTime || {};
       state.hasPwd = la.hasLoginPwd === "true";
@@ -1763,8 +1751,43 @@
       location.href = "./login.html";
     });
   }
-  /* ---- Bootstrap ---- */
+    function applyTheme(dark) {
+    if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("cw-theme", dark ? "dark" : "light"); } catch (e) {}
+    var label = dark ? "☀️ Day Mode" : "🌙 Night Mode";
+    if ($("btn-theme")) { $("btn-theme").textContent = label; $("btn-theme").setAttribute("aria-pressed", dark ? "true" : "false"); }
+    if ($("btn-theme-mob")) { $("btn-theme-mob").textContent = dark ? "☀️" : "🌙"; $("btn-theme-mob").setAttribute("aria-pressed", dark ? "true" : "false"); }
+  }
+  function initTheme() {
+    var dark = false;
+    try { dark = localStorage.getItem("cw-theme") === "dark"; } catch (e) {}
+    applyTheme(dark);
+    var toggle = function () { applyTheme(document.documentElement.getAttribute("data-theme") !== "dark"); };
+    if ($("btn-theme")) $("btn-theme").onclick = toggle;
+    if ($("btn-theme-mob")) $("btn-theme-mob").onclick = toggle;
+  }
+  var lastActivity = Date.now(), idleWarned = false;
+  function sessionKeepAlive() {
+    // Ping a light endpoint every minute so the router session stays alive
+    // for at least 15 minutes idle (backend may still enforce its own cap).
+    setInterval(function () {
+      if (document.hidden) return;
+      xhrRaw("GET", "goform/getHomePageInfo?random=" + Math.random() + "&modules=loginAuth", null, null, function (txt) {
+        if (txt.indexOf("<html") !== -1) showInlineLogin("Session timed out. Please unlock the console.");
+      }, function () {});
+      if (Date.now() - lastActivity > 14 * 60 * 1000 && !idleWarned) {
+        idleWarned = true;
+        toast("Still there? Your session is being kept alive — tap anywhere to continue.", "ok");
+      }
+    }, 60000);
+    ["click", "keydown", "touchstart"].forEach(function (ev) {
+      document.addEventListener(ev, function () { lastActivity = Date.now(); idleWarned = false; }, true);
+    });
+  }
   function init() {
+    initTheme();
+    sessionKeepAlive();
     showStatusSkeletons();
     renderHub();
     $("hub-search").oninput = renderHub;

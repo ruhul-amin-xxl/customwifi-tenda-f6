@@ -258,11 +258,19 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         for xf in xml_files:
             ET.parse(xf)
         manifest_txt = (app_root / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
-        self.assertIn('android:host="customwifi.com"', manifest_txt)
         self.assertIn('android:usesCleartextTraffic="true"', manifest_txt)
         strings_txt = (app_root / "app" / "src" / "main" / "res" / "values" / "strings.xml").read_text(encoding="utf-8")
         self.assertIn("Created by Ruhul Amin Bokshi", strings_txt)
-        self.assertIn("http://customwifi.com/", strings_txt)
+        # v1.4.0: real native Compose app, no WebView anywhere in main sources
+        kt_root = app_root / "app" / "src" / "main" / "java"
+        kt_txt = "\n".join(f.read_text(encoding="utf-8") for f in kt_root.rglob("*.kt"))
+        self.assertNotIn("android.webkit.WebView", kt_txt)
+        self.assertIn("setContent", kt_txt)
+        self.assertIn("192.168.1.1", kt_txt)
+        self.assertIn("AppPalettes", kt_txt)  # 6 selectable design themes
+        for shot in ("app-login.png", "app-dashboard.png", "app-devices.png",
+                     "app-wifi.png", "app-system.png", "app-themes.png"):
+            self.assertTrue((ROOT / "docs" / "screenshots" / shot).exists(), shot)
         icon_png = app_root / "app" / "src" / "main" / "res" / "mipmap-xxhdpi" / "ic_launcher.png"
         self.assertTrue(icon_png.exists() and icon_png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 

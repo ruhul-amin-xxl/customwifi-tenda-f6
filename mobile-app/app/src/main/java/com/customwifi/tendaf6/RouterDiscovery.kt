@@ -24,7 +24,8 @@ import java.util.concurrent.atomic.AtomicReference
  */
 object RouterDiscovery {
     const val DEFAULT_HOST = "customwifi.com"
-    const val FALLBACK_IP = "192.168.0.1"
+    const val FALLBACK_IP = "192.168.1.1"
+    const val ALT_FALLBACK_IP = "192.168.0.1"
     const val WISP_FALLBACK_IP = "192.168.2.1"
     private val HOST_REGEX = Regex("^[a-zA-Z0-9.-]{1,63}(:[0-9]{1,5})?$")
 
@@ -272,8 +273,8 @@ object RouterDiscovery {
     }
 
     /**
-     * Decides whether WebView can safely load http://customwifi.com/ or should load http://<verifiedIp>/
-     * directly (preventing WebView from hitting 192.168.0.1 due to stale DNS cache, Android Private DNS,
+     * Decides whether the app can safely use http://customwifi.com/ or should load http://<verifiedIp>/
+     * directly (preventing the app from hitting 192.168.0.1 due to stale DNS cache, Android Private DNS,
      * or associating with the main router's Wi-Fi AP).
      */
     private fun buildVerifiedResult(verifiedIp: String): DiscoveryResult {
@@ -327,6 +328,7 @@ object RouterDiscovery {
         getWifiGatewayIp(context)?.let(quickIps::add)
         quickIps.add(WISP_FALLBACK_IP)
         quickIps.add(FALLBACK_IP)
+        quickIps.add(ALT_FALLBACK_IP)
         for (ip in quickIps) {
             if (checkedIps.add(ip) && probeMinimalOsRouter("http://$ip/")) {
                 return buildVerifiedResult(ip)

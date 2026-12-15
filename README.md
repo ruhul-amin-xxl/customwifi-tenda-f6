@@ -5,6 +5,20 @@
 
 ---
 
+## What's new in v1.4.0
+
+- **Archer-style teal design + night mode (firmware web UI v1.4.0):** clean teal/blue arrangement with deep-teal sidebar, network-map overview and device cards (original design, no third-party branding), plus a 🌙 **Night Mode** toggle in the sidebar, mobile top bar and login page — persisted in `localStorage`. All v1.3.0 features/fixes kept, still inside the ROMFS budget. Firmware: `out/tenda-f6-minimal-os-v1.4.0.bin`.
+- **10 app design themes:** Teal (default), Ocean Blue, Crimson, Violet, Forest, Night, Sunset, Rose, Amber and Midnight — pick in the app's System tab, saved on the phone; the whole UI recolors instantly. Dashboard also gains a Tether-style network map (Internet → CustomWiFi → Devices).
+- **Real native Android app (no WebView):** the companion app was rebuilt from scratch in Kotlin + Jetpack Compose (Material 3). It no longer wraps the web console — native Dashboard / Devices / Wi-Fi / Network / System screens talk directly to the router's goform APIs (`192.168.1.1` by default, auto-find on Wi-Fi), with the stock salted-MD5 login and AES-128-CBC `__enc` POST transport implemented natively. Live traffic graph, device block/unblock + speed limits, Wi-Fi/guest/WPS/schedule, WAN/port-forwarding/DMZ/UPnP/DDNS, LAN/DHCP/DNS (AdGuard-ready), admin password, config backup/restore, firmware flashing from the phone, syslog, reboot and factory reset — all native, animated, and honest about router errors. See [mobile-app/README.md](mobile-app/README.md) and [CHANGELOG.md](CHANGELOG.md).
+
+### Native app screenshots
+
+Rendered previews of the native Compose UI:
+
+| Login | Dashboard | Devices | Wi-Fi | System | Themes |
+|---|---|---|---|---|---|
+| ![Login](docs/screenshots/app-login.png) | ![Dashboard](docs/screenshots/app-dashboard.png) | ![Devices](docs/screenshots/app-devices.png) | ![Wi-Fi](docs/screenshots/app-wifi.png) | ![System](docs/screenshots/app-system.png) | ![Themes](docs/screenshots/app-themes.png) |
+
 ## What's new in v1.3.0
 
 - **Feature Hub on Overview:** searchable tiles for every router setting — WAN PPPoE/Static/DHCP, Wi-Fi/Guest/WPS/schedule/power, LAN/DHCP/DNS, static leases, clients + QoS, port forwarding/DMZ/UPnP/DDNS, MAC filter + ping block, parental/domain/time controls, admin password, time zone/clock, syslog, config backup/restore, firmware upgrade, reboot, and factory reset. Each tile jumps to the exact card. Ping test and NTP server settings are labelled unavailable (no firmware endpoint) instead of faked. See [CHANGELOG.md](CHANGELOG.md).
@@ -26,7 +40,7 @@
 - **Custom Local Console Domain (`http://customwifi.com/`):** Patches the 20-byte `.rodata` domain slot at `0x16f55c` so `http://customwifi.com/` and `http://www.customwifi.com/` resolve locally across Router (`dnsmasq`), IP-Forward (`ip_forward`), and Bridge (`bridge_input`) hooks.
 - **Full Per-Device Bandwidth Control (Mbps QoS) + Wired & Wireless Visibility:** Live upload/download throughput per client, 1-click Mbps speed-limit presets (`1`–`50 Mbps`, `Unlimited`, or custom `KB/s`), inline device renaming, static DHCP IP reservations, and 1-click MAC block/unblock.
 - **Hardened Zero-Dependency Pro Web UI:** Pure vanilla ES5 + CSS Grid/Flexbox (zero frameworks, zero external requests, zero `innerHTML`, zero `eval()`, strict CSP, ARIA accessible tabs & modals, salted MD5 + FIPS-197 AES-128-CBC `__enc=` encrypted POST transport, and automatic SHA-256 asset cache-busting).
-- **Native Android Companion App (`CustomWiFi-TendaF6.apk`):** Auto-discovers your F6 via raw UDP IPv4 `A`-only DNS probing + 32-thread `/24` LAN scanning while strictly verifying `/manifest.json` so it never collides with an upstream stock Tenda main router at `192.168.0.1`.
+- **Native Android Companion App (`CustomWiFi-TendaF6.apk`):** real Kotlin + Jetpack Compose app (no WebView) — native screens over the goform APIs with salted-MD5 login + AES `__enc` transport, plus auto-discovery via raw UDP IPv4 `A`-only DNS probing + 32-thread `/24` LAN scanning while strictly verifying `/manifest.json` so it never collides with an upstream stock Tenda main router.
 
 ---
 
@@ -103,7 +117,8 @@ flowchart LR
 - **Zero False-Positives Against Stock Main Routers:** Strictly validates `GET /manifest.json` (`HTTP 200` JSON containing `"CustomWiFi"` / `"Tenda F6"`). If your upstream main router at `192.168.0.1` is *also* a stock Tenda router (which returns `HTTP 302` on `/manifest.json`), it is 100% rejected.
 - **Instant Raw UDP IPv4 `A`-Only DNS Probing:** Sends a 32-byte IPv4 `A` query for `customwifi.com` directly over the Wi-Fi socket, bypassing Android's 5-second IPv6 `AAAA` timeout (eCos `bridge_input` drops `AAAA`) and Android Private DNS (DNS-over-TLS).
 - **32-Thread `/24` LAN Discovery:** Automatically locates your Tenda F6 even if it is running in Repeater mode on a dynamic DHCP IP (e.g., `192.168.0.109`) while your phone is associated with the main router's Wi-Fi AP.
-- **Native File Picker & Exports:** Supports `.bin` firmware flashing, `RouterCfm.cfg` config restore/backup, `RouterSystem.log` download, and native Android Share-sheet export for `tenda-f6-devices.csv`.
+- **Native Compose Screens (v2.0.0):** Dashboard with live traffic graph, Devices with search/block/speed limits, Wi-Fi + guest + WPS + schedule, Network (WAN, port forwarding, DMZ/UPnP, DDNS), and System (LAN/DHCP/DNS, admin password, backup/restore, firmware flash, syslog, reboot/reset). No WebView anywhere.
+- **Native File Picker & Exports:** Supports `.bin` firmware flashing, `RouterCfm.cfg` config restore/backup, and `RouterSystem.log` viewing from the phone.
 
 ---
 
