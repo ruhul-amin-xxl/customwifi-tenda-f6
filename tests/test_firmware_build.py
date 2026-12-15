@@ -45,6 +45,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         actual = hashlib.sha256(OUT_BIN.read_bytes()).hexdigest()
         self.assertEqual(recorded, actual)
 
+    @unittest.skipUnless(STOCK_F3V3.exists(), "stock_fw image not in repo; place official stock .bin in stock_fw/ to run")
     def test_02_headers_checksums_and_flash_budget(self):
         raw = OUT_BIN.read_bytes()
         self.assertEqual(raw[:4], b"RTK0")
@@ -61,6 +62,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
             bmo.verify_cross_build_stub_reloc(STOCK_F3V3, STOCK_F6V5)
             bmo.verify_cross_build_stub_reloc(STOCK_F6V5, STOCK_F3V3)
 
+    @unittest.skipUnless(STOCK_F3V3.exists(), "stock_fw image not in repo; place official stock .bin in stock_fw/ to run")
     def test_04_ecos_kernel_driver_invariance(self):
         stock = bmo.parse_input_firmware(STOCK_F3V3.read_bytes())
         built = bmo.parse_input_firmware(OUT_BIN.read_bytes())
@@ -130,6 +132,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         app_js = (OVERLAY / "app.js").read_text(encoding="utf-8")
         self.assertNotRegex(app_js, r"\bconfirm\s*\(", "Use in-page modal instead of window.confirm()")
 
+    @unittest.skipUnless(STOCK_F3V3.exists(), "stock_fw image not in repo; place official stock .bin in stock_fw/ to run")
     def test_07_spi_dump_input_produces_identical_image(self):
         stock_raw = STOCK_F3V3.read_bytes()
         cs6c_section = stock_raw[0x1C:]
@@ -148,6 +151,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
             rebuilt, _ = bmo.pack_image(parsed_dump, new_ecos)
             self.assertEqual(rebuilt, OUT_BIN.read_bytes(), "SPI dump build must match RTK0 build byte-for-byte!")
 
+    @unittest.skipUnless(STOCK_F3V3.exists(), "stock_fw image not in repo; place official stock .bin in stock_fw/ to run")
     def test_08_over_budget_partition_guard(self):
         stock = bmo.parse_input_firmware(STOCK_F3V3.read_bytes())
         # Temporarily lower ceiling below compressed output size to prove guard aborts

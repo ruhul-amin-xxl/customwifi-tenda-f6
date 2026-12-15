@@ -5,6 +5,16 @@
 
 ---
 
+## What's new in v1.1.0
+
+- **Fixed LAN / DHCP / DNS save** (`Operation failed (code )`): LAN settings now save via `goform/setSysTools` (matching how they are read) with an automatic `goform/setNAT` fallback on an empty/unconfirmed reply. Public DNS servers such as `94.140.14.14` / `94.140.15.15` can now be set for the whole home network.
+- **Honest error reporting:** HTTP status is shown on failures, HTTP 401/403 returns to the login screen, and an empty router reply is reported as unconfirmed instead of fake success.
+- **No silent LAN defaults:** if current LAN settings cannot be loaded, LAN save is disabled instead of overwriting them with guessed values.
+- **Animated glass/neon UI:** aurora background, card entrance animation, glowing focus/hover states, responsive layout, and `prefers-reduced-motion` support — still zero external requests and within the 1 MiB flash budget.
+- **Tests:** new LAN-save regression tests covering both endpoints, unknown-module empty replies, and HTTP 403.
+
+> **Before flashing:** back up your current configuration (`.cfg`) first. Flashing can reset settings, and the router will reboot; Wi-Fi/LAN addresses may change, so reconnect and sign in again afterwards. Only flash on RTL8196E + RTL8192ER units running V12.01.01.xx firmware.
+
 ## Highlights
 
 - **Fits Stock 1 MiB SPI Flash with 181 KiB Free Headroom:** Strips all `889.12 KiB` (68 files) of Tenda's stock multi-language ReasyUI frontend and replaces it in-place with a zero-dependency Pro Console + PWA + Setup Wizard, shrinking the flashable image from `905 KiB` to **`748.00 KiB` (`765,952` bytes)**.
@@ -132,7 +142,7 @@ flowchart LR
 
 1. Verify SHA-256 checksums before flashing:
    - `out/tenda-f6-minimal-os.bin` (`765,952` B):  
-     `069d3eaea878d2ab4da16a614f36fcef3a028e0b98bef5862207a8fbd603ea2e`
+     `29b238376e71172a48ff4dd87c261e579510fb17c3e37980e890924a4ef0947e`
    - `out/CustomWiFi-TendaF6.apk` (`5,658,975` B):  
      `248a93ccf353ab5ab48b5ad7a5f51855cbd53e30369c36dedf2fb55e9a377c27`
 2. Connect to your Tenda F6 (`V12.01.01.xx`), open **System → Firmware Upgrade**, upload `out/tenda-f6-minimal-os.bin`, and wait ~60 seconds.

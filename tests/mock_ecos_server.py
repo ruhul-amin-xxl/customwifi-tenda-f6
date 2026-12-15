@@ -312,6 +312,8 @@ def make_handler(romfs: Dict[str, bytes]):
                         state[k] = form[k]
                 return self._send_json({"errCode": "0"})
             if p == "/goform/setSysTools":
+                if form.get("module1") == "unknownModule":
+                    return self._send_json({"errCode": ""})
                 if form.get("module1") == "wanAdvCfg" and "wanMTU" in form:
                     state["wanMTU"] = form["wanMTU"]
                 if form.get("module1") == "lanCfg":
@@ -327,7 +329,15 @@ def make_handler(romfs: Dict[str, bytes]):
                         mac, up_lim, dn_lim = parts[2].upper(), parts[3], parts[4]
                         state["qosLimits"][mac] = (dn_lim, up_lim)
                 return self._send_json({"errCode": "0"})
+            if p == "/goform/force403":
+                return self.send_error(403)
             if p in ("/goform/setMacClone", "/goform/loginOut", "/goform/setNAT", "/goform/setParentControl", "/goform/setWifiWps"):
+                if form.get("module1") == "unknownModule":
+                    return self._send_json({"errCode": ""})
+                if p == "/goform/setNAT" and form.get("module1") == "lanCfg":
+                    for k in ["lanIP", "lanMask", "dhcpEn", "lanDhcpStartIP", "lanDhcpEndIP", "lanDns1", "lanDns2"]:
+                        if k in form:
+                            state[k] = form[k]
                 return self._send_json({"errCode": "0"})
             if p in ("/goform/setWifiRelay", "/goform/sysReboot", "/goform/sysRestore"):
                 return self._send_json({"errCode": "100"})

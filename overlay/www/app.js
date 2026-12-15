@@ -342,12 +342,16 @@
         return;
       }
       var res;
-      try { res = JSON.parse(txt); } catch (e) { res = { errCode: "0" }; }
+      try { res = JSON.parse(txt); } catch (e) { res = { errCode: "", raw: txt.slice(0, 80) }; }
       if (onDone) onDone(res);
-    }, function () {
+    }, function (status) {
       state.inFlight[key] = false;
       setBusy(btn, false);
-      toast("Network error communicating with router.", "err");
+      if (status === 401 || status === 403) {
+        showInlineLogin("Session rejected by router (HTTP " + status + "). Please sign in again.");
+      } else {
+        toast("Router request failed" + (status ? " (HTTP " + status + ")" : " (network error)") + ".", "err");
+      }
     });
   }
 
@@ -403,6 +407,8 @@
       toast("Current password is incorrect.", "err");
     } else if (code === "3") {
       toast("Password cannot be empty.", "err");
+    } else if (code === "" || code === "-1") {
+      toast("Router did not confirm this change (empty response). Settings may not be saved.", "err");
     } else {
       toast("Operation failed (code " + code + ").", "err");
     }
@@ -1374,11 +1380,15 @@
       setHidden($("nopwd-bar"), state.hasPwd);
       setHidden($("f-lan"), wr.wifiRelayType === "ap" || wr.wifiRelayType === "client+ap");
 
-      $("lan-ip").value = lc.lanIP || "192.168.2.1";
-      $("lan-mask").value = lc.lanMask || "255.255.255.0";
+      var lanLoaded = !!(lc.lanIP && lc.lanMask);
+      state.lanLoaded = lanLoaded;
+      $("btn-save-lan").disabled = !lanLoaded;
+      if (!lanLoaded) toast("Could not load current LAN settings from router. LAN save disabled to avoid overwriting them.", "err");
+      $("lan-ip").value = lc.lanIP || "";
+      $("lan-mask").value = lc.lanMask || "";
       $("lan-dhcp").checked = lc.dhcpEn === "true";
-      $("lan-start").value = lc.lanDhcpStartIP || "192.168.2.100";
-      $("lan-end").value = lc.lanDhcpEndIP || "192.168.2.200";
+      $("lan-start").value = lc.lanDhcpStartIP || "";
+      $("lan-end").value = lc.lanDhcpEndIP || "";
       $("lan-dns1").value = lc.lanDns1 || "";
       $("lan-dns2").value = lc.lanDns2 || "";
       $("sys-ver").textContent = sw.softVersion || "-";
@@ -1418,12 +1428,25 @@
     if (d2 && !isIp(d2)) ok = setFieldErr("lan-dns2", "Invalid Secondary DNS.") && ok;
     if (!ok) return toast("Fix highlighted LAN / DHCP errors first.", "err");
 
-    apiPost("lan", $("btn-save-lan"), "goform/setNAT", {
+    if (!state.lanLoaded) return toast("LAN settings were not loaded from the router, so saving is disabled.", "err");
+    var payload = {
       module1: "lanCfg", lanIP: ip, lanMask: mask,
       dhcpEn: dhcpOn ? "true" : "false",
-      lanDhcpStartIP: s, lanDhcpEndIP: e,
       lanDns1: d1 || ip, lanDns2: d2
-    }, function (res) { handleSaveResp(res, "system", loadSystem, ip); });
+    };
+    if (dhcpOn) { payload.lanDhcpStartIP = s; payload.lanDhcpEndIP = e; }
+    // lanCfg is read via getSysTools; stock builds differ on the setter, so try
+    // setSysTools first and fall back to setNAT only on an empty/unconfirmed reply.
+    apiPost("lan", $("btn-save-lan"), "goform/setSysTools", payload, function (res) {
+      var code = String(res && res.errCode != null ? res.errCode : "");
+      if (code === "" && !res.httpStatus) {
+        apiPost("lan", $("btn-save-lan"), "goform/setNAT", payload, function (res2) {
+          handleSaveResp(res2, "system", loadSystem, ip);
+        });
+      } else {
+        handleSaveResp(res, "system", loadSystem, ip);
+      }
+    });
   }
 
   function renderMacFilterTable() {
