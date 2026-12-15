@@ -42,7 +42,7 @@ class TestLanSave(unittest.TestCase):
         self.assertIn("HTTP ", app)
         self.assertNotIn('lc.lanIP || "192.168.2.1"', app)
         css = (ROOT/"overlay/www/style.css").read_text()
-        self.assertIn("@keyframes aurora", css)
+        self.assertIn("@keyframes rise", css)
         self.assertIn("prefers-reduced-motion", css)
 
 if __name__ == "__main__":

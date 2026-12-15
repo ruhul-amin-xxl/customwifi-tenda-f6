@@ -1,9 +1,5 @@
-/* Minimal cache-first app-shell Service Worker for Tenda F6 Minimal OS.
- * Note: Browsers only activate Service Workers on secure contexts (https:// or localhost);
- * on plain LAN http://customwifi.com/ this file is safely skipped without error.
- * Created by Ruhul Amin Bokshi
- */
-var CACHE_NAME = "tenda-f6-shell-v2";
+
+var CACHE_NAME = "tenda-f6-shell-v120";
 var SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -16,7 +12,6 @@ var SHELL_ASSETS = [
   "/icon-512.png",
   "/favicon.ico"
 ];
-
 self.addEventListener("install", function (ev) {
   ev.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
@@ -26,7 +21,6 @@ self.addEventListener("install", function (ev) {
     })
   );
 });
-
 self.addEventListener("activate", function (ev) {
   ev.waitUntil(
     caches.keys().then(function (keys) {
@@ -38,7 +32,6 @@ self.addEventListener("activate", function (ev) {
     })
   );
 });
-
 self.addEventListener("fetch", function (ev) {
   var req = ev.request;
   if (req.method !== "GET") return;
