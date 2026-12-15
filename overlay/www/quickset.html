@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="shortcut icon" href="./favicon.ico">
-<link rel="stylesheet" href="./style.css?v=120">
+<link rel="stylesheet" href="./style.css?v=130">
 </head>
 <body class="login-page">
 <main class="wrap">
@@ -22,7 +22,6 @@
       </div>
       <a href="./index.html" class="btn sec sm">Skip to Full Console</a>
     </div>
-
     <form id="f-wiz" novalidate>
       <h3>1. Operating Mode</h3>
       <div class="row">
@@ -36,8 +35,6 @@
           </select>
         </div>
       </div>
-
-      <!-- Ethernet WAN Settings (when Router Role = disabled) -->
       <div id="wz-wan-box">
         <div class="row">
           <label for="wz-wan">WAN Connection Type</label>
@@ -66,8 +63,6 @@
           <div class="row"><label for="wz-dns1">Primary DNS</label><div class="field-col"><input id="wz-dns1" type="text" inputmode="decimal" placeholder="1.1.1.1"></div></div>
         </div>
       </div>
-
-      <!-- Wireless Uplink Settings (when Router Role = wisp or client+ap) -->
       <div id="wz-relay-box" class="hide" hidden>
         <div class="mb-sm">
           <button id="wz-scan" type="button" class="btn sec sm">Scan Main Router Wi-Fi</button>
@@ -87,7 +82,6 @@
           <div class="field-col"><input id="wz-up-pwd" type="password" maxlength="64"></div>
         </div>
       </div>
-
       <hr class="divider">
       <h3>2. Your Local 2.4 GHz Wi-Fi &amp; Console Password</h3>
       <div class="row">
@@ -102,7 +96,6 @@
         <label for="wz-apwd">Console Admin Password</label>
         <div class="field-col"><input id="wz-apwd" type="password" maxlength="32" placeholder="Optional (4–32 chars, blank keeps current)"></div>
       </div>
-
       <p id="wz-msg" class="err mb-sm" role="alert"></p>
       <div class="inline mt-md">
         <button id="wz-save" type="submit" class="btn">Complete Setup &amp; Apply</button>
@@ -110,13 +103,12 @@
       </div>
     </form>
   </div>
-
   <footer>
     <span>Tenda F6 Minimal OS &middot; Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
     <span>Created by Ruhul Amin Bokshi</span>
   </footer>
 </main>
-<script src="./crypto.js?v=120"></script>
+<script src="./crypto.js?v=130"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -137,9 +129,7 @@
     };
     x.send(b != null ? MinCrypto.encodePostBody(b) : null);
   }
-
   var picked = { mac: "", sec: "wpa&wpa2", ch: "1" };
-
   function syncUi() {
     var mode = $("wz-mode").value;
     hide($("wz-wan-box"), mode !== "disabled");
@@ -150,7 +140,6 @@
   }
   $("wz-mode").onchange = syncUi;
   $("wz-wan").onchange = syncUi;
-
   xhr("GET", "goform/getWifi?random=" + Math.random() + "&modules=wifiBasicCfg", null, function (t) {
     try {
       var d = JSON.parse(t);
@@ -170,7 +159,6 @@
       syncUi();
     } catch (e) {}
   });
-
   $("wz-scan").onclick = function () {
     $("wz-scan").disabled = true;
     xhr("GET", "goform/getWifiRelay?random=" + Math.random() + "&modules=wifiScan", null, function (t) {
@@ -202,7 +190,6 @@
       }
     }, function () { $("wz-scan").disabled = false; });
   };
-
   $("f-wiz").onsubmit = function (ev) {
     ev.preventDefault();
     var msg = $("wz-msg"); msg.textContent = "";
@@ -216,7 +203,6 @@
     if ((mode === "wisp" || mode === "client+ap") && !$("wz-up-ssid").value.trim()) {
       msg.textContent = "Scan and select your main router Wi-Fi SSID."; return;
     }
-
     $("wz-save").disabled = true;
     var applyRelayOrFinish = function () {
       if (mode === "disabled") {

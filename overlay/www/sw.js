@@ -1,5 +1,4 @@
-
-var CACHE_NAME = "tenda-f6-shell-v120";
+var CACHE_NAME = "tenda-f6-shell-v130";
 var SHELL_ASSETS = [
   "/",
   "/index.html",

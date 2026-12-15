@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="shortcut icon" href="./favicon.ico">
-<link rel="stylesheet" href="./style.css?v=120">
+<link rel="stylesheet" href="./style.css?v=130">
 </head>
 <body>
 <noscript>
@@ -23,7 +23,6 @@
     JavaScript is required to manage Tenda F6 Minimal OS router settings.
   </div>
 </noscript>
-
 <div class="topbar-mobile">
   <div class="topbar-title">
     <span class="brand-ico" aria-hidden="true">
@@ -31,7 +30,7 @@
         <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/>
       </svg>
     </span>
-    <span>CustomWiFi <span class="ver">v1.2.0</span></span>
+    <span>CustomWiFi <span class="ver">v1.3.0</span></span>
   </div>
   <div class="inline">
     <span id="hdr-mode-mob" class="pill">Connecting</span>
@@ -39,26 +38,23 @@
     <button id="btn-logout-mob" type="button" class="btn sec sm hide" hidden aria-hidden="true">Sign Out</button>
   </div>
 </div>
-
 <div class="app-layout">
   <aside class="sidebar">
     <div class="side-top">
       <h1 class="brand">
         <span class="brand-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/>
+          <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/>
           </svg>
         </span>
-        <span>CustomWiFi<small>Tenda F6 Minimal OS</small><span class="ver">v1.2.0</span></span>
+        <span>CustomWiFi<small>Tenda F6 Minimal OS</small><span class="ver">v1.3.0</span></span>
       </h1>
-
       <div class="side-status-box">
         <div class="side-status-lbl">Active Mode</div>
         <div class="side-status-val">
           <span id="hdr-mode" class="pill">Loading</span>
         </div>
       </div>
-
       <nav role="tablist" aria-label="Router Console Navigation">
         <button id="t-status" type="button" role="tab" aria-selected="true" aria-controls="p-status" tabindex="0" class="active">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -66,23 +62,22 @@
         </button>
         <button id="t-devices" type="button" role="tab" aria-selected="false" aria-controls="p-devices" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M6 18h5M8.5 14v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg>
-          <span>Devices &amp; QoS</span>
+          <span>Devices &amp; Speed</span>
         </button>
         <button id="t-wan" type="button" role="tab" aria-selected="false" aria-controls="p-wan" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <span>WAN &amp; NAT</span>
+          <span>Internet &amp; NAT</span>
         </button>
         <button id="t-wifi" type="button" role="tab" aria-selected="false" aria-controls="p-wifi" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
-          <span>Wireless &amp; Mode</span>
+          <span>Wi-Fi &amp; Mode</span>
         </button>
         <button id="t-system" type="button" role="tab" aria-selected="false" aria-controls="p-system" tabindex="-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          <span>System &amp; Security</span>
+          <span>LAN &amp; System</span>
         </button>
       </nav>
     </div>
-
     <div class="side-foot">
       <a href="./quickset.html" class="btn sec sm w-full">Quick Setup Wizard</a>
       <label class="chk-line" title="Auto-refresh live metrics (pauses in background tabs)">
@@ -92,9 +87,7 @@
       <button id="btn-logout" type="button" class="btn sec sm w-full hide" hidden aria-hidden="true">Sign Out</button>
     </div>
   </aside>
-
   <main class="wrap">
-    <!-- Session Re-Auth Screen -->
     <section id="login-screen" class="login-shell hide" hidden aria-hidden="true" aria-labelledby="h-login">
       <form id="f-inline-login" class="card hero" method="post" action="/login/Auth" novalidate>
         <input type="hidden" name="csrf_token" value="">
@@ -109,9 +102,7 @@
         <button id="btn-inline-login" type="submit" class="btn w-full">Unlock Console</button>
       </form>
     </section>
-
     <div id="app-shell">
-      <!-- Unset Admin Password Alert -->
       <div id="nopwd-bar" class="warn-bar hide" hidden aria-hidden="true" role="region" aria-label="Security Notice">
         <div class="info-copy">
           <strong class="warn">Administrator Password Not Set</strong>
@@ -119,8 +110,6 @@
         </div>
         <button id="btn-go-pwd" type="button" class="btn sm">Set Password</button>
       </div>
-
-      <!-- Stealth Private Router Mode Banner (shown in Universal Repeater bridge mode) -->
       <div id="stealth-promo-bar" class="stealth-bar hide" hidden aria-hidden="true" role="region" aria-label="Private Router Mode">
         <div class="info-copy">
           <strong>Transparent Bridge Mode Active — Main Router Sees All Connected Devices</strong>
@@ -128,1013 +117,968 @@
         </div>
         <button id="btn-stealth-wisp" type="button" class="btn">Hide Devices as "router" (Enable WISP)</button>
       </div>
-
-      <!-- Active Stealth Confirmation Strip (shown when WISP or Router NAT mode is active) -->
       <div id="stealth-active-bar" class="stealth-ok-bar hide" hidden aria-hidden="true">
         <div>
           <span class="pill ok-pill">Private NAT Active</span>
           <span class="muted">Main router sees only one device named <strong>"router"</strong> &middot; All secondary devices are hidden behind NAT with full speed control.</span>
         </div>
       </div>
-
       <template id="tpl-stat">
         <div class="stat">
           <dt></dt>
           <dd></dd>
         </div>
       </template>
-
-      <!-- ===================== PANEL 1: OVERVIEW ===================== -->
       <section id="p-status" role="tabpanel" aria-labelledby="t-status">
         <div class="page-head">
           <div>
-            <h2 id="h-status">Network Overview</h2>
-            <p>Live topology, throughput, and uplink diagnostics</p>
+          <h2 id="h-status">Network Overview</h2>
+          <p>Live status plus the Feature Hub — every router setting in one place</p>
           </div>
         </div>
-
         <div class="card hero">
           <div class="hero-top">
-            <div class="hero-status">
-              <div id="st-dot" class="dot" aria-hidden="true"></div>
-              <div>
-                <div id="st-net" class="hero-title">Checking connection…</div>
-                <div class="muted">RTL8196E + RTL8192ER 2x2 MIMO &middot; Console: http://__LOGIN_DOMAIN__/</div>
-              </div>
-            </div>
-            <div id="st-clone-wrap" class="hide" hidden aria-hidden="true">
-              <button id="btn-clone-quick" type="button" class="btn sm">Clone PC MAC</button>
-            </div>
+          <div class="hero-status">
+          <div id="st-dot" class="dot" aria-hidden="true"></div>
+          <div>
+          <div id="st-net" class="hero-title">Checking connection…</div>
+          <div class="muted">RTL8196E + RTL8192ER 2x2 MIMO &middot; Console: http://__LOGIN_DOMAIN__/</div>
           </div>
-
+          </div>
+          <div id="st-clone-wrap" class="hide" hidden aria-hidden="true">
+          <button id="btn-clone-quick" type="button" class="btn sm">Clone PC MAC</button>
+          </div>
+          </div>
           <div class="topo" aria-label="Network Topology">
-            <div class="topo-node">
-              <div class="topo-tag">Upstream Network</div>
-              <div id="topo-up-name" class="topo-name">Main Router / ISP</div>
-              <div id="topo-up-sub" class="topo-sub">Checking gateway…</div>
-            </div>
-            <div class="topo-link" aria-hidden="true">
-              <span id="topo-id-tag">ID: "router"</span>
-              <div class="topo-line"></div>
-            </div>
-            <div class="topo-node center">
-              <div class="topo-tag">This Console</div>
-              <div class="topo-name">CustomWiFi F6</div>
-              <div id="topo-f6-sub" class="topo-sub">http://__LOGIN_DOMAIN__/</div>
-            </div>
-            <div class="topo-link" aria-hidden="true">
-              <span id="topo-lan-tag">Private LAN</span>
-              <div class="topo-line"></div>
-            </div>
-            <div class="topo-node">
-              <div class="topo-tag">Connected Clients</div>
-              <div id="topo-dev-cnt" class="topo-name">0 Devices</div>
-              <div id="topo-dev-sub" class="topo-sub">Wired &amp; 2.4 GHz Wi-Fi</div>
-            </div>
+          <div class="topo-node">
+          <div class="topo-tag">Upstream Network</div>
+          <div id="topo-up-name" class="topo-name">Main Router / ISP</div>
+          <div id="topo-up-sub" class="topo-sub">Checking gateway…</div>
           </div>
-
+          <div class="topo-link" aria-hidden="true">
+          <span id="topo-id-tag">ID: "router"</span>
+          <div class="topo-line"></div>
+          </div>
+          <div class="topo-node center">
+          <div class="topo-tag">This Console</div>
+          <div class="topo-name">CustomWiFi F6</div>
+          <div id="topo-f6-sub" class="topo-sub">http://__LOGIN_DOMAIN__/</div>
+          </div>
+          <div class="topo-link" aria-hidden="true">
+          <span id="topo-lan-tag">Private LAN</span>
+          <div class="topo-line"></div>
+          </div>
+          <div class="topo-node">
+          <div class="topo-tag">Connected Clients</div>
+          <div id="topo-dev-cnt" class="topo-name">0 Devices</div>
+          <div id="topo-dev-sub" class="topo-sub">Wired &amp; 2.4 GHz Wi-Fi</div>
+          </div>
+          </div>
           <dl id="dl-status" class="grid"></dl>
         </div>
-
         <div id="st-wan-card" class="card">
           <h3>Uplink &amp; WAN Session Details</h3>
           <dl id="dl-wan" class="grid"></dl>
         </div>
+        <div id="feature-hub" class="card">
+          <div class="toolbar">
+          <h3>Feature Hub — All Router Settings</h3>
+          <input id="hub-search" type="text" class="search-in" placeholder="Search settings… PPPoE, guest, DNS" aria-label="Search router features" autocapitalize="none" autocorrect="off" spellcheck="false">
+          </div>
+          <div id="hub-grid" class="hub-grid"></div>
+          <p id="hub-empty" class="empty-state hide" hidden>No matching feature. Try Wi-Fi, port, DNS, or password.</p>
+          <p class="muted">Not available on this firmware: ping test and NTP server settings — the router exposes no endpoint for them, so no fake control is shown. Time zone and clock are in LAN &amp; System.</p>
+        </div>
       </section>
-
-      <!-- ===================== PANEL 2: DEVICES & QOS ===================== -->
       <section id="p-devices" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-devices">
         <div class="page-head">
           <div>
-            <h2 id="h-devices">Devices &amp; Bandwidth Control</h2>
-            <p>Rename clients, cap download/upload speeds in Mbps, reserve static IPs, or block access</p>
+          <h2 id="h-devices">Devices &amp; Bandwidth Control</h2>
+          <p>Rename clients, cap download/upload speeds in Mbps, reserve static IPs, or block access</p>
           </div>
           <div class="inline">
-            <button id="btn-export-dev" type="button" class="btn sec sm">Export CSV</button>
-            <button id="btn-refresh-dev" type="button" class="btn sec sm">Refresh</button>
+          <button id="btn-export-dev" type="button" class="btn sec sm">Export CSV</button>
+          <button id="btn-refresh-dev" type="button" class="btn sec sm">Refresh</button>
           </div>
         </div>
-
         <div id="dev-bridge-banner" class="info-bar hide" hidden aria-hidden="true">
           <div class="info-copy">
-            <strong>Bridge Mode Limitation</strong>
-            <div class="muted">In Universal Repeater / AP mode, traffic bypasses NAT so wired Ethernet devices and speed limits are inactive, and your main router sees every client name. Enable <strong>Private Router Mode (WISP)</strong> to hide all clients behind <strong>"router"</strong> and unlock speed limits.</div>
+          <strong>Bridge Mode Limitation</strong>
+          <div class="muted">In Universal Repeater / AP mode, traffic bypasses NAT so wired Ethernet devices and speed limits are inactive, and your main router sees every client name. Enable <strong>Private Router Mode (WISP)</strong> to hide all clients behind <strong>"router"</strong> and unlock speed limits.</div>
           </div>
           <button id="btn-switch-wisp" type="button" class="btn sm">Enable Private WISP Mode</button>
         </div>
-
         <form id="f-qos" class="card" novalidate>
           <input type="hidden" name="csrf_token" value="">
           <div class="toolbar">
-            <div class="inline">
-              <strong>Online Clients (<span id="dev-count">0</span>)</strong>
-              <span id="dev-qos-note" class="muted">&middot; Edit names or pick a speed limit and click Apply Changes</span>
-            </div>
-            <input id="dev-search" type="text" class="search-in" placeholder="Filter by name, IP, or MAC…" aria-label="Search connected devices" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <div class="inline">
+          <strong>Online Clients (<span id="dev-count">0</span>)</strong>
+          <span id="dev-qos-note" class="muted">&middot; Edit names or pick a speed limit and click Apply Changes</span>
           </div>
-
+          <input id="dev-search" type="text" class="search-in" placeholder="Filter by name, IP, or MAC…" aria-label="Search connected devices" autocapitalize="none" autocorrect="off" spellcheck="false">
+          </div>
           <div class="tbl-wrap">
-            <table>
-              <caption class="sr-only">Connected client devices and bandwidth limits</caption>
-              <thead>
-                <tr>
-                  <th scope="col"><button type="button" class="sort-btn" data-sort="name">Device Name &#8597;</button></th>
-                  <th scope="col"><button type="button" class="sort-btn" data-sort="ip">IP &amp; MAC &#8597;</button></th>
-                  <th scope="col"><button type="button" class="sort-btn" data-sort="link">Interface &#8597;</button></th>
-                  <th id="th-spd" scope="col"><button type="button" class="sort-btn" data-sort="speed">Live Down / Up &#8597;</button></th>
-                  <th id="th-dlim" scope="col">Download Limit</th>
-                  <th id="th-ulim" scope="col">Upload Limit</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody id="dev-rows">
-                <tr>
-                  <td><span class="skel"></span></td>
-                  <td><span class="skel"></span></td>
-                  <td><span class="skel"></span></td>
-                  <td><span class="skel"></span></td>
-                  <td><span class="skel"></span></td>
-                  <td><span class="skel"></span></td>
-                  <td><span class="skel"></span></td>
-                </tr>
-              </tbody>
-            </table>
+          <table>
+          <caption class="sr-only">Connected client devices and bandwidth limits</caption>
+          <thead>
+          <tr>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="name">Device Name &#8597;</button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="ip">IP &amp; MAC &#8597;</button></th>
+          <th scope="col"><button type="button" class="sort-btn" data-sort="link">Interface &#8597;</button></th>
+          <th id="th-spd" scope="col"><button type="button" class="sort-btn" data-sort="speed">Live Down / Up &#8597;</button></th>
+          <th id="th-dlim" scope="col">Download Limit</th>
+          <th id="th-ulim" scope="col">Upload Limit</th>
+          <th scope="col">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="dev-rows">
+          <tr>
+          <td><span class="skel"></span></td>
+          <td><span class="skel"></span></td>
+          <td><span class="skel"></span></td>
+          <td><span class="skel"></span></td>
+          <td><span class="skel"></span></td>
+          <td><span class="skel"></span></td>
+          <td><span class="skel"></span></td>
+          </tr>
+          </tbody>
+          </table>
           </div>
           <div id="dev-empty" class="empty-state hide" hidden aria-hidden="true">No matching connected devices found.</div>
-
           <div id="dev-save-wrap" class="inline mt-md">
-            <button id="btn-save-qos" type="submit" class="btn">Apply Names &amp; Speed Limits</button>
-            <button id="btn-reset-qos" type="button" class="btn sec">Reset Edits</button>
+          <button id="btn-save-qos" type="submit" class="btn">Apply Names &amp; Speed Limits</button>
+          <button id="btn-reset-qos" type="button" class="btn sec">Reset Edits</button>
           </div>
         </form>
-
         <div class="bento-2">
           <div id="blk-card" class="card hide" hidden aria-hidden="true">
-            <h3>Blocked Devices</h3>
-            <div class="tbl-wrap">
-              <table>
-                <caption class="sr-only">Blocked MAC addresses</caption>
-                <thead>
-                  <tr><th scope="col">Device</th><th scope="col">MAC Address</th><th scope="col">Action</th></tr>
-                </thead>
-                <tbody id="blk-rows"></tbody>
-              </table>
-            </div>
-            <div id="blk-empty" class="empty-state hide" hidden aria-hidden="true">No blocked devices.</div>
+          <h3>Blocked Devices</h3>
+          <div class="tbl-wrap">
+          <table>
+          <caption class="sr-only">Blocked MAC addresses</caption>
+          <thead>
+          <tr><th scope="col">Device</th><th scope="col">MAC Address</th><th scope="col">Action</th></tr>
+          </thead>
+          <tbody id="blk-rows"></tbody>
+          </table>
           </div>
-
+          <div id="blk-empty" class="empty-state hide" hidden aria-hidden="true">No blocked devices.</div>
+          </div>
           <form id="f-static" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Static DHCP IP Reservations</h3>
-            <p class="muted mb-sm">Pin fixed private LAN IPs so port forwarding and per-device rules never shift.</p>
-            <div class="inline-add">
-              <div>
-                <label for="st-res-ip">IPv4 Address</label>
-                <input id="st-res-ip" type="text" inputmode="decimal" placeholder="192.168.2.50" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-              </div>
-              <div>
-                <label for="st-res-mac">MAC Address</label>
-                <input id="st-res-mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$">
-              </div>
-              <div>
-                <label for="st-res-name">Device Label</label>
-                <input id="st-res-name" type="text" maxlength="32" placeholder="Workstation">
-              </div>
-              <div>
-                <button id="btn-add-static" type="button" class="btn sec w-full">Add</button>
-              </div>
-            </div>
-            <p id="err-static" class="field-err mb-sm" role="alert"></p>
-            <div class="tbl-wrap">
-              <table>
-                <caption class="sr-only">Static IP reservations</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Reserved IP</th>
-                    <th scope="col">MAC Address</th>
-                    <th scope="col">Device</th>
-                    <th scope="col">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="static-rows"></tbody>
-              </table>
-            </div>
-            <div id="static-empty" class="empty-state">No static IP reservations configured.</div>
-            <div class="mt-md">
-              <button id="btn-save-static" type="submit" class="btn">Save Reservations</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Static DHCP IP Reservations</h3>
+          <p class="muted mb-sm">Pin fixed private LAN IPs so port forwarding and per-device rules never shift.</p>
+          <div class="inline-add">
+          <div>
+          <label for="st-res-ip">IPv4 Address</label>
+          <input id="st-res-ip" type="text" inputmode="decimal" placeholder="192.168.2.50" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          </div>
+          <div>
+          <label for="st-res-mac">MAC Address</label>
+          <input id="st-res-mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$">
+          </div>
+          <div>
+          <label for="st-res-name">Device Label</label>
+          <input id="st-res-name" type="text" maxlength="32" placeholder="Workstation">
+          </div>
+          <div>
+          <button id="btn-add-static" type="button" class="btn sec w-full">Add</button>
+          </div>
+          </div>
+          <p id="err-static" class="field-err mb-sm" role="alert"></p>
+          <div class="tbl-wrap">
+          <table>
+          <caption class="sr-only">Static IP reservations</caption>
+          <thead>
+          <tr>
+          <th scope="col">Reserved IP</th>
+          <th scope="col">MAC Address</th>
+          <th scope="col">Device</th>
+          <th scope="col">Action</th>
+          </tr>
+          </thead>
+          <tbody id="static-rows"></tbody>
+          </table>
+          </div>
+          <div id="static-empty" class="empty-state">No static IP reservations configured.</div>
+          <div class="mt-md">
+          <button id="btn-save-static" type="submit" class="btn">Save Reservations</button>
+          </div>
           </form>
         </div>
       </section>
-
-      <!-- ===================== PANEL 3: WAN & NAT ===================== -->
       <section id="p-wan" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-wan">
         <div class="page-head">
           <div>
-            <h2 id="h-wan">WAN, Port Forwarding &amp; NAT</h2>
-            <p>Upstream Internet connection (identifies to upstream DHCP strictly as "router")</p>
+          <h2 id="h-wan">WAN, Port Forwarding &amp; NAT</h2>
+          <p>Upstream Internet connection (identifies to upstream DHCP strictly as "router")</p>
           </div>
         </div>
-
         <div class="bento-2">
           <form id="f-wan" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Internet Uplink (WAN)</h3>
-            <div class="row">
-              <label for="wan-type">Connection Type</label>
-              <div class="field-col">
-                <select id="wan-type">
-                  <option value="dhcp">Dynamic IP (DHCP) — Reports Hostname "router"</option>
-                  <option value="pppoe">PPPoE (DSL / Fiber Username &amp; Password)</option>
-                  <option value="static">Static IP</option>
-                </select>
-                <p class="help">MTU is optimized automatically (1500 for DHCP/Static, 1492 for PPPoE).</p>
-              </div>
-            </div>
-
-            <div id="wan-pppoe" class="hide" hidden aria-hidden="true">
-              <div class="row">
-                <label for="wan-user">PPPoE Username</label>
-                <div class="field-col">
-                  <input id="wan-user" type="text" maxlength="128" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
-                  <p id="err-wan-user" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="wan-pass">PPPoE Password</label>
-                <div class="field-col">
-                  <div class="pwd-wrap">
-                    <input id="wan-pass" type="password" maxlength="128" autocomplete="current-password">
-                    <button type="button" class="eye-btn" data-eye="wan-pass" aria-pressed="false">Show</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div id="wan-static" class="hide" hidden aria-hidden="true">
-              <div class="row">
-                <label for="wan-ip">IPv4 Address</label>
-                <div class="field-col">
-                  <input id="wan-ip" type="text" inputmode="decimal" placeholder="192.168.1.10" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                  <p id="err-wan-ip" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="wan-mask">Subnet Mask</label>
-                <div class="field-col">
-                  <input id="wan-mask" type="text" inputmode="decimal" value="255.255.255.0" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                  <p id="err-wan-mask" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="wan-gw">Default Gateway</label>
-                <div class="field-col">
-                  <input id="wan-gw" type="text" inputmode="decimal" placeholder="192.168.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                  <p id="err-wan-gw" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="wan-dns1">Primary DNS</label>
-                <div class="field-col">
-                  <input id="wan-dns1" type="text" inputmode="decimal" placeholder="1.1.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                  <p id="err-wan-dns1" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="wan-dns2">Secondary DNS</label>
-                <div class="field-col">
-                  <input id="wan-dns2" type="text" inputmode="decimal" placeholder="8.8.8.8" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                  <p id="err-wan-dns2" class="field-err" role="alert"></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="row">
-              <label for="wan-mac-mode">WAN MAC Identity</label>
-              <div class="field-col">
-                <select id="wan-mac-mode">
-                  <option value="default">Default Router Hardware MAC</option>
-                  <option value="clone">Clone Connected PC MAC</option>
-                  <option value="manual">Custom MAC Address</option>
-                </select>
-                <p id="wan-mac-hint" class="help"></p>
-              </div>
-            </div>
-            <div id="wan-mac-manual" class="row hide" hidden aria-hidden="true">
-              <label for="wan-mac-val">Custom MAC</label>
-              <div class="field-col">
-                <input id="wan-mac-val" type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$">
-                <p id="err-wan-mac-val" class="field-err" role="alert"></p>
-              </div>
-            </div>
-
-            <div class="mt-md">
-              <button id="btn-save-wan" type="submit" class="btn">Save WAN Settings</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Internet Uplink (WAN)</h3>
+          <div class="row">
+          <label for="wan-type">Connection Type</label>
+          <div class="field-col">
+          <select id="wan-type">
+          <option value="dhcp">Dynamic IP (DHCP) — Reports Hostname "router"</option>
+          <option value="pppoe">PPPoE (DSL / Fiber Username &amp; Password)</option>
+          <option value="static">Static IP</option>
+          </select>
+          <p class="help">MTU is optimized automatically (1500 for DHCP/Static, 1492 for PPPoE).</p>
+          </div>
+          </div>
+          <div id="wan-pppoe" class="hide" hidden aria-hidden="true">
+          <div class="row">
+          <label for="wan-user">PPPoE Username</label>
+          <div class="field-col">
+          <input id="wan-user" type="text" maxlength="128" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <p id="err-wan-user" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wan-pass">PPPoE Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="wan-pass" type="password" maxlength="128" autocomplete="current-password">
+          <button type="button" class="eye-btn" data-eye="wan-pass" aria-pressed="false">Show</button>
+          </div>
+          </div>
+          </div>
+          </div>
+          <div id="wan-static" class="hide" hidden aria-hidden="true">
+          <div class="row">
+          <label for="wan-ip">IPv4 Address</label>
+          <div class="field-col">
+          <input id="wan-ip" type="text" inputmode="decimal" placeholder="192.168.1.10" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-wan-ip" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wan-mask">Subnet Mask</label>
+          <div class="field-col">
+          <input id="wan-mask" type="text" inputmode="decimal" value="255.255.255.0" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-wan-mask" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wan-gw">Default Gateway</label>
+          <div class="field-col">
+          <input id="wan-gw" type="text" inputmode="decimal" placeholder="192.168.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-wan-gw" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wan-dns1">Primary DNS</label>
+          <div class="field-col">
+          <input id="wan-dns1" type="text" inputmode="decimal" placeholder="1.1.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-wan-dns1" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wan-dns2">Secondary DNS</label>
+          <div class="field-col">
+          <input id="wan-dns2" type="text" inputmode="decimal" placeholder="8.8.8.8" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-wan-dns2" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wan-mac-mode">WAN MAC Identity</label>
+          <div class="field-col">
+          <select id="wan-mac-mode">
+          <option value="default">Default Router Hardware MAC</option>
+          <option value="clone">Clone Connected PC MAC</option>
+          <option value="manual">Custom MAC Address</option>
+          </select>
+          <p id="wan-mac-hint" class="help"></p>
+          </div>
+          </div>
+          <div id="wan-mac-manual" class="row hide" hidden aria-hidden="true">
+          <label for="wan-mac-val">Custom MAC</label>
+          <div class="field-col">
+          <input id="wan-mac-val" type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$">
+          <p id="err-wan-mac-val" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-wan" type="submit" class="btn">Save WAN Settings</button>
+          </div>
           </form>
-
           <div>
-            <form id="f-nat" class="card" novalidate>
-              <input type="hidden" name="csrf_token" value="">
-              <h3>UPnP &amp; DMZ Host</h3>
-              <div class="row">
-                <label for="upnp-en">UPnP Port Mapping</label>
-                <div class="field-col">
-                  <label class="sw"><input id="upnp-en" type="checkbox" checked><span></span></label>
-                  <p class="help">Allows games, calls, and torrents to open NAT ports automatically.</p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="dmz-en">DMZ Host</label>
-                <div class="field-col">
-                  <label class="sw"><input id="dmz-en" type="checkbox"><span></span></label>
-                </div>
-              </div>
-              <div id="dmz-ip-row" class="row hide" hidden aria-hidden="true">
-                <label for="dmz-ip">DMZ Target IP</label>
-                <div class="field-col">
-                  <input id="dmz-ip" type="text" inputmode="decimal" placeholder="192.168.2.100" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                  <p id="err-dmz-ip" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="mt-md">
-                <button id="btn-save-nat" type="submit" class="btn">Save NAT Settings</button>
-              </div>
-            </form>
-
-            <form id="f-ddns" class="card" novalidate>
-              <input type="hidden" name="csrf_token" value="">
-              <h3>Dynamic DNS <span id="ddns-status" class="pill">Off</span></h3>
-              <div class="row">
-                <label for="ddns-en">Enable DDNS</label>
-                <div class="field-col"><label class="sw"><input id="ddns-en" type="checkbox"><span></span></label></div>
-              </div>
-              <div id="ddns-fields" class="hide" hidden aria-hidden="true">
-                <div class="row">
-                  <label for="ddns-srv">Provider</label>
-                  <div class="field-col">
-                    <select id="ddns-srv">
-                      <option value="no-ip.com">No-IP (no-ip.com)</option>
-                      <option value="dyndns.org">DynDNS (dyndns.org)</option>
-                      <option value="3322.org">PubYun (3322.org)</option>
-                      <option value="88ip.cn">88IP (88ip.cn)</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="row">
-                  <label for="ddns-host">Domain</label>
-                  <div class="field-col"><input id="ddns-host" type="text" maxlength="64" placeholder="myhome.ddns.net" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-                </div>
-                <div class="row">
-                  <label for="ddns-user">Username</label>
-                  <div class="field-col"><input id="ddns-user" type="text" maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
-                </div>
-                <div class="row">
-                  <label for="ddns-pass">Password</label>
-                  <div class="field-col">
-                    <div class="pwd-wrap">
-                      <input id="ddns-pass" type="password" maxlength="64" autocomplete="current-password">
-                      <button type="button" class="eye-btn" data-eye="ddns-pass" aria-pressed="false">Show</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="mt-md">
-                <button id="btn-save-ddns" type="submit" class="btn">Save DDNS</button>
-              </div>
-            </form>
+          <form id="f-nat" class="card" novalidate>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>UPnP &amp; DMZ Host</h3>
+          <div class="row">
+          <label for="upnp-en">UPnP Port Mapping</label>
+          <div class="field-col">
+          <label class="sw"><input id="upnp-en" type="checkbox" checked><span></span></label>
+          <p class="help">Allows games, calls, and torrents to open NAT ports automatically.</p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="dmz-en">DMZ Host</label>
+          <div class="field-col">
+          <label class="sw"><input id="dmz-en" type="checkbox"><span></span></label>
+          </div>
+          </div>
+          <div id="dmz-ip-row" class="row hide" hidden aria-hidden="true">
+          <label for="dmz-ip">DMZ Target IP</label>
+          <div class="field-col">
+          <input id="dmz-ip" type="text" inputmode="decimal" placeholder="192.168.2.100" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-dmz-ip" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-nat" type="submit" class="btn">Save NAT Settings</button>
+          </div>
+          </form>
+          <form id="f-ddns" class="card" novalidate>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Dynamic DNS <span id="ddns-status" class="pill">Off</span></h3>
+          <div class="row">
+          <label for="ddns-en">Enable DDNS</label>
+          <div class="field-col"><label class="sw"><input id="ddns-en" type="checkbox"><span></span></label></div>
+          </div>
+          <div id="ddns-fields" class="hide" hidden aria-hidden="true">
+          <div class="row">
+          <label for="ddns-srv">Provider</label>
+          <div class="field-col">
+          <select id="ddns-srv">
+          <option value="no-ip.com">No-IP (no-ip.com)</option>
+          <option value="dyndns.org">DynDNS (dyndns.org)</option>
+          <option value="3322.org">PubYun (3322.org)</option>
+          <option value="88ip.cn">88IP (88ip.cn)</option>
+          </select>
+          </div>
+          </div>
+          <div class="row">
+          <label for="ddns-host">Domain</label>
+          <div class="field-col"><input id="ddns-host" type="text" maxlength="64" placeholder="myhome.ddns.net" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          </div>
+          <div class="row">
+          <label for="ddns-user">Username</label>
+          <div class="field-col"><input id="ddns-user" type="text" maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+          </div>
+          <div class="row">
+          <label for="ddns-pass">Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="ddns-pass" type="password" maxlength="64" autocomplete="current-password">
+          <button type="button" class="eye-btn" data-eye="ddns-pass" aria-pressed="false">Show</button>
+          </div>
+          </div>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-ddns" type="submit" class="btn">Save DDNS</button>
+          </div>
+          </form>
           </div>
         </div>
-
         <form id="f-portfwd" class="card" novalidate>
           <input type="hidden" name="csrf_token" value="">
           <h3>Port Forwarding (Virtual Servers &amp; FTP Private Port)</h3>
           <div class="inline-add">
-            <div>
-              <label for="pf-tpl">Service Preset</label>
-              <select id="pf-tpl">
-                <option value="">Custom Ports</option>
-                <option value="HTTP|80|80|tcp">HTTP Web (80)</option>
-                <option value="HTTPS|443|443|tcp">HTTPS (443)</option>
-                <option value="FTP|21|21|tcp">FTP Server (21)</option>
-                <option value="FTP-Private|2121|21|tcp">FTP Private Port (2121 &#8594; 21)</option>
-                <option value="SSH|22|22|tcp">SSH (22)</option>
-                <option value="DNS|53|53|both">DNS (53)</option>
-                <option value="RDP|3389|3389|tcp">Remote Desktop (3389)</option>
-              </select>
-            </div>
-            <div>
-              <label for="pf-name">Label</label>
-              <input id="pf-name" type="text" maxlength="24" placeholder="Web / FTP">
-            </div>
-            <div>
-              <label for="pf-ext">External Port</label>
-              <input id="pf-ext" type="number" min="1" max="65535" placeholder="8080">
-            </div>
-            <div>
-              <label for="pf-ip">Internal LAN IP</label>
-              <input id="pf-ip" type="text" inputmode="decimal" placeholder="192.168.2.50" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-            </div>
-            <div>
-              <label for="pf-int">Internal Port</label>
-              <input id="pf-int" type="number" min="1" max="65535" placeholder="80">
-            </div>
-            <div>
-              <label for="pf-proto">Protocol</label>
-              <select id="pf-proto">
-                <option value="both">TCP + UDP</option>
-                <option value="tcp">TCP</option>
-                <option value="udp">UDP</option>
-              </select>
-            </div>
-            <div>
-              <button id="btn-add-pf" type="button" class="btn sec w-full">Add Rule</button>
-            </div>
+          <div>
+          <label for="pf-tpl">Service Preset</label>
+          <select id="pf-tpl">
+          <option value="">Custom Ports</option>
+          <option value="HTTP|80|80|tcp">HTTP Web (80)</option>
+          <option value="HTTPS|443|443|tcp">HTTPS (443)</option>
+          <option value="FTP|21|21|tcp">FTP Server (21)</option>
+          <option value="FTP-Private|2121|21|tcp">FTP Private Port (2121 &#8594; 21)</option>
+          <option value="SSH|22|22|tcp">SSH (22)</option>
+          <option value="DNS|53|53|both">DNS (53)</option>
+          <option value="RDP|3389|3389|tcp">Remote Desktop (3389)</option>
+          </select>
+          </div>
+          <div>
+          <label for="pf-name">Label</label>
+          <input id="pf-name" type="text" maxlength="24" placeholder="Web / FTP">
+          </div>
+          <div>
+          <label for="pf-ext">External Port</label>
+          <input id="pf-ext" type="number" min="1" max="65535" placeholder="8080">
+          </div>
+          <div>
+          <label for="pf-ip">Internal LAN IP</label>
+          <input id="pf-ip" type="text" inputmode="decimal" placeholder="192.168.2.50" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          </div>
+          <div>
+          <label for="pf-int">Internal Port</label>
+          <input id="pf-int" type="number" min="1" max="65535" placeholder="80">
+          </div>
+          <div>
+          <label for="pf-proto">Protocol</label>
+          <select id="pf-proto">
+          <option value="both">TCP + UDP</option>
+          <option value="tcp">TCP</option>
+          <option value="udp">UDP</option>
+          </select>
+          </div>
+          <div>
+          <button id="btn-add-pf" type="button" class="btn sec w-full">Add Rule</button>
+          </div>
           </div>
           <p id="err-pf" class="field-err mb-sm" role="alert"></p>
           <div class="tbl-wrap">
-            <table>
-              <caption class="sr-only">Port forwarding rules</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Service</th>
-                  <th scope="col">External Port</th>
-                  <th scope="col">Internal IP</th>
-                  <th scope="col">Internal Port</th>
-                  <th scope="col">Protocol</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody id="pf-rows"></tbody>
-            </table>
+          <table>
+          <caption class="sr-only">Port forwarding rules</caption>
+          <thead>
+          <tr>
+          <th scope="col">Service</th>
+          <th scope="col">External Port</th>
+          <th scope="col">Internal IP</th>
+          <th scope="col">Internal Port</th>
+          <th scope="col">Protocol</th>
+          <th scope="col">Action</th>
+          </tr>
+          </thead>
+          <tbody id="pf-rows"></tbody>
+          </table>
           </div>
           <div id="pf-empty" class="empty-state">No port forwarding rules configured.</div>
           <div class="mt-md">
-            <button id="btn-save-pf" type="submit" class="btn">Save Port Rules</button>
+          <button id="btn-save-pf" type="submit" class="btn">Save Port Rules</button>
           </div>
         </form>
       </section>
-
-      <!-- ===================== PANEL 4: WIRELESS & MODE ===================== -->
       <section id="p-wifi" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-wifi">
         <div class="page-head">
           <div>
-            <h2 id="h-wifi">Wireless &amp; Operating Mode</h2>
-            <p>Configure your private 2.4 GHz N300 network, Guest SSID, and WISP / Router uplink</p>
+          <h2 id="h-wifi">Wireless &amp; Operating Mode</h2>
+          <p>Configure your private 2.4 GHz N300 network, Guest SSID, and WISP / Router uplink</p>
           </div>
         </div>
-
         <div class="bento-2">
           <form id="f-relay" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Operating Mode &amp; Wireless Uplink <span id="rl-status" class="pill">-</span></h3>
-            <div class="row">
-              <label for="rl-mode">Router Role</label>
-              <div class="field-col">
-                <select id="rl-mode">
-                  <option value="wisp">Private Wireless Router (WISP) — Hides Devices as "router"</option>
-                  <option value="disabled">Standard WAN Router (Ethernet WAN Cable) — Hides Devices as "router"</option>
-                  <option value="client+ap">Universal Repeater (Bridge — Exposes All Devices to Main Router)</option>
-                  <option value="ap">Wired Access Point (Bridge — Exposes All Devices to Main Router)</option>
-                </select>
-                <p class="help">Choose <strong>Private Wireless Router (WISP)</strong> or <strong>Standard WAN Router</strong> so your main router only sees one device named <strong>"router"</strong> and per-device speed limits work.</p>
-              </div>
-            </div>
-
-            <div id="rl-up" class="hide" hidden aria-hidden="true">
-              <div class="mb-sm">
-                <button id="rl-scan-btn" type="button" class="btn sec sm">Scan Nearby Wi-Fi Networks</button>
-              </div>
-              <div id="rl-scan-tbl" class="tbl-wrap mb-sm hide" hidden aria-hidden="true">
-                <table>
-                  <caption class="sr-only">Nearby Wi-Fi networks</caption>
-                  <thead>
-                    <tr><th scope="col">Pick</th><th scope="col">SSID</th><th scope="col">Ch</th><th scope="col">Security</th><th scope="col">Signal</th></tr>
-                  </thead>
-                  <tbody id="rl-scan-rows"></tbody>
-                </table>
-                <div id="rl-scan-empty" class="empty-state hide" hidden aria-hidden="true">No nearby 2.4 GHz networks detected.</div>
-              </div>
-              <div class="row">
-                <label for="rl-ssid">Main Router Wi-Fi</label>
-                <div class="field-col">
-                  <input id="rl-ssid" type="text" maxlength="32" placeholder="Upstream Wi-Fi SSID" autocapitalize="none" autocorrect="off" spellcheck="false">
-                  <p id="err-rl-ssid" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="rl-pwd">Main Router Password</label>
-                <div class="field-col">
-                  <div class="pwd-wrap">
-                    <input id="rl-pwd" type="password" maxlength="64" placeholder="Upstream Wi-Fi password" autocomplete="new-password">
-                    <button type="button" class="eye-btn" data-eye="rl-pwd" aria-pressed="false">Show</button>
-                  </div>
-                  <p id="err-rl-pwd" class="field-err" role="alert"></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-md">
-              <button id="btn-save-relay" type="submit" class="btn">Apply Operating Mode &amp; Reboot</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Operating Mode &amp; Wireless Uplink <span id="rl-status" class="pill">-</span></h3>
+          <div class="row">
+          <label for="rl-mode">Router Role</label>
+          <div class="field-col">
+          <select id="rl-mode">
+          <option value="wisp">Private Wireless Router (WISP) — Hides Devices as "router"</option>
+          <option value="disabled">Standard WAN Router (Ethernet WAN Cable) — Hides Devices as "router"</option>
+          <option value="client+ap">Universal Repeater (Bridge — Exposes All Devices to Main Router)</option>
+          <option value="ap">Wired Access Point (Bridge — Exposes All Devices to Main Router)</option>
+          </select>
+          <p class="help">Choose <strong>Private Wireless Router (WISP)</strong> or <strong>Standard WAN Router</strong> so your main router only sees one device named <strong>"router"</strong> and per-device speed limits work.</p>
+          </div>
+          </div>
+          <div id="rl-up" class="hide" hidden aria-hidden="true">
+          <div class="mb-sm">
+          <button id="rl-scan-btn" type="button" class="btn sec sm">Scan Nearby Wi-Fi Networks</button>
+          </div>
+          <div id="rl-scan-tbl" class="tbl-wrap mb-sm hide" hidden aria-hidden="true">
+          <table>
+          <caption class="sr-only">Nearby Wi-Fi networks</caption>
+          <thead>
+          <tr><th scope="col">Pick</th><th scope="col">SSID</th><th scope="col">Ch</th><th scope="col">Security</th><th scope="col">Signal</th></tr>
+          </thead>
+          <tbody id="rl-scan-rows"></tbody>
+          </table>
+          <div id="rl-scan-empty" class="empty-state hide" hidden aria-hidden="true">No nearby 2.4 GHz networks detected.</div>
+          </div>
+          <div class="row">
+          <label for="rl-ssid">Main Router Wi-Fi</label>
+          <div class="field-col">
+          <input id="rl-ssid" type="text" maxlength="32" placeholder="Upstream Wi-Fi SSID" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <p id="err-rl-ssid" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="rl-pwd">Main Router Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="rl-pwd" type="password" maxlength="64" placeholder="Upstream Wi-Fi password" autocomplete="new-password">
+          <button type="button" class="eye-btn" data-eye="rl-pwd" aria-pressed="false">Show</button>
+          </div>
+          <p id="err-rl-pwd" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-relay" type="submit" class="btn">Apply Operating Mode &amp; Reboot</button>
+          </div>
           </form>
-
           <form id="f-wifi" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>2.4 GHz Wi-Fi Broadcast <span id="wf-cur" class="pill">-</span></h3>
-
-            <div class="row">
-              <label for="wf-en">Enable Radio</label>
-              <div class="field-col"><label class="sw"><input id="wf-en" type="checkbox" checked><span></span></label></div>
-            </div>
-            <div class="row">
-              <label for="wf-ssid">Wi-Fi Name (SSID)</label>
-              <div class="field-col">
-                <input id="wf-ssid" type="text" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required>
-                <p id="err-wf-ssid" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="wf-sec">Security &amp; Cipher</label>
-              <div class="field-col">
-                <select id="wf-sec">
-                  <option value="wpa2-psk">WPA2-PSK (AES — Recommended)</option>
-                  <option value="wpa&amp;wpa2">WPA / WPA2-PSK Mixed (TKIP + AES)</option>
-                  <option value="wpa-psk">WPA-PSK (TKIP / AES)</option>
-                  <option value="none">Open (No Encryption)</option>
-                </select>
-              </div>
-            </div>
-            <div id="wf-pwd-row" class="row">
-              <label for="wf-pwd">Wi-Fi Password</label>
-              <div class="field-col">
-                <div class="pwd-wrap">
-                  <input id="wf-pwd" type="password" minlength="8" maxlength="63" autocomplete="new-password">
-                  <button type="button" class="eye-btn" data-eye="wf-pwd" aria-pressed="false">Show</button>
-                </div>
-                <p id="err-wf-pwd" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="wf-hide">Hide SSID</label>
-              <div class="field-col"><label class="sw"><input id="wf-hide" type="checkbox"><span></span></label></div>
-            </div>
-            <div class="row">
-              <label for="wf-iso">AP Client Isolation</label>
-              <div class="field-col">
-                <label class="sw"><input id="wf-iso" type="checkbox"><span></span></label>
-                <p class="help">Blocks wireless clients from probing each other directly.</p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="wf-mode">802.11 Mode</label>
-              <div class="field-col">
-                <select id="wf-mode">
-                  <option value="bgn">802.11b/g/n Mixed (300 Mbps)</option>
-                  <option value="bg">802.11b/g Legacy</option>
-                  <option value="g">802.11g Only</option>
-                  <option value="b">802.11b Only</option>
-                </select>
-              </div>
-            </div>
-            <div id="wf-ch-row" class="row">
-              <label for="wf-ch">Channel</label>
-              <div class="field-col">
-                <select id="wf-ch" disabled>
-                  <option value="auto">Auto</option>
-                  <option value="1">Channel 1 (2412 MHz)</option>
-                  <option value="2">Channel 2 (2417 MHz)</option>
-                  <option value="3">Channel 3 (2422 MHz)</option>
-                  <option value="4">Channel 4 (2427 MHz)</option>
-                  <option value="5">Channel 5 (2432 MHz)</option>
-                  <option value="6">Channel 6 (2437 MHz)</option>
-                  <option value="7">Channel 7 (2442 MHz)</option>
-                  <option value="8">Channel 8 (2447 MHz)</option>
-                  <option value="9">Channel 9 (2452 MHz)</option>
-                  <option value="10">Channel 10 (2457 MHz)</option>
-                  <option value="11">Channel 11 (2462 MHz)</option>
-                  <option value="12">Channel 12 (2467 MHz)</option>
-                  <option value="13">Channel 13 (2472 MHz)</option>
-                </select>
-              </div>
-            </div>
-            <div id="wf-bw-row" class="row">
-              <label for="wf-bw">Channel Width</label>
-              <div class="field-col">
-                <select id="wf-bw">
-                  <option value="Auto">20 / 40 MHz Auto</option>
-                  <option value="20">20 MHz (Best Coexistence)</option>
-                  <option value="40">40 MHz (Max Throughput)</option>
-                </select>
-              </div>
-            </div>
-            <p id="wf-relay-hint" class="muted mb-sm hide" hidden aria-hidden="true">Channel and width automatically lock to your upstream Wi-Fi in WISP / Repeater mode.</p>
-
-            <div class="row">
-              <label for="wf-pwr">Transmit Power</label>
-              <div class="field-col">
-                <select id="wf-pwr">
-                  <option value="high">High (Full 4-Antenna Coverage)</option>
-                  <option value="medium">Medium (Balanced)</option>
-                  <option value="low">Low (Single Room)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="row">
-              <label for="wps-en">WPS Pairing</label>
-              <div class="field-col">
-                <div class="inline">
-                  <label class="sw"><input id="wps-en" type="checkbox"><span></span></label>
-                  <button id="btn-wps-pbc" type="button" class="btn sec sm">Start WPS Push-Button</button>
-                  <span id="wps-pin" class="mono"></span>
-                </div>
-              </div>
-            </div>
-
-            <hr class="divider">
-            <h3>Wi-Fi Radio Off-Schedule</h3>
-            <div class="row">
-              <label for="wsch-en">Scheduled Quiet Hours</label>
-              <div class="field-col"><label class="sw"><input id="wsch-en" type="checkbox"><span></span></label></div>
-            </div>
-            <div id="wsch-fields" class="hide" hidden aria-hidden="true">
-              <div class="row">
-                <label for="wsch-start">Turn Radio Off</label>
-                <div class="field-col">
-                  <div class="time-range">
-                    <input id="wsch-start" type="text" maxlength="5" value="00:00" placeholder="00:00" aria-label="Wi-Fi off start">
-                    <span>to</span>
-                    <input id="wsch-end" type="text" maxlength="5" value="07:00" placeholder="07:00" aria-label="Wi-Fi off end">
-                  </div>
-                </div>
-              </div>
-              <div class="row">
-                <label>Active Days</label>
-                <div class="field-col">
-                  <div class="days-grid" id="wsch-days">
-                    <label class="day-chip"><input type="checkbox" data-wday="1" checked>Mon</label>
-                    <label class="day-chip"><input type="checkbox" data-wday="2" checked>Tue</label>
-                    <label class="day-chip"><input type="checkbox" data-wday="3" checked>Wed</label>
-                    <label class="day-chip"><input type="checkbox" data-wday="4" checked>Thu</label>
-                    <label class="day-chip"><input type="checkbox" data-wday="5" checked>Fri</label>
-                    <label class="day-chip"><input type="checkbox" data-wday="6" checked>Sat</label>
-                    <label class="day-chip"><input type="checkbox" data-wday="7" checked>Sun</label>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <hr class="divider">
-            <h3>Guest Wi-Fi Network (VAP)</h3>
-            <div class="row">
-              <label for="gv-en">Enable Guest SSID</label>
-              <div class="field-col"><label class="sw"><input id="gv-en" type="checkbox"><span></span></label></div>
-            </div>
-            <div id="gv-fields" class="hide" hidden aria-hidden="true">
-              <div class="row">
-                <label for="gv-ssid">Guest SSID</label>
-                <div class="field-col">
-                  <input id="gv-ssid" type="text" maxlength="32" placeholder="CustomWiFi_Guest" autocapitalize="none" autocorrect="off" spellcheck="false">
-                  <p id="err-gv-ssid" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="gv-pwd">Guest Password</label>
-                <div class="field-col">
-                  <div class="pwd-wrap">
-                    <input id="gv-pwd" type="password" maxlength="63" placeholder="Blank for open, or 8–63 chars" autocomplete="new-password">
-                    <button type="button" class="eye-btn" data-eye="gv-pwd" aria-pressed="false">Show</button>
-                  </div>
-                  <p id="err-gv-pwd" class="field-err" role="alert"></p>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-md">
-              <button id="btn-save-wifi" type="submit" class="btn">Save Wireless Settings</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>2.4 GHz Wi-Fi Broadcast <span id="wf-cur" class="pill">-</span></h3>
+          <div class="row">
+          <label for="wf-en">Enable Radio</label>
+          <div class="field-col"><label class="sw"><input id="wf-en" type="checkbox" checked><span></span></label></div>
+          </div>
+          <div class="row">
+          <label for="wf-ssid">Wi-Fi Name (SSID)</label>
+          <div class="field-col">
+          <input id="wf-ssid" type="text" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+          <p id="err-wf-ssid" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wf-sec">Security &amp; Cipher</label>
+          <div class="field-col">
+          <select id="wf-sec">
+          <option value="wpa2-psk">WPA2-PSK (AES — Recommended)</option>
+          <option value="wpa&amp;wpa2">WPA / WPA2-PSK Mixed (TKIP + AES)</option>
+          <option value="wpa-psk">WPA-PSK (TKIP / AES)</option>
+          <option value="none">Open (No Encryption)</option>
+          </select>
+          </div>
+          </div>
+          <div id="wf-pwd-row" class="row">
+          <label for="wf-pwd">Wi-Fi Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="wf-pwd" type="password" minlength="8" maxlength="63" autocomplete="new-password">
+          <button type="button" class="eye-btn" data-eye="wf-pwd" aria-pressed="false">Show</button>
+          </div>
+          <p id="err-wf-pwd" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wf-hide">Hide SSID</label>
+          <div class="field-col"><label class="sw"><input id="wf-hide" type="checkbox"><span></span></label></div>
+          </div>
+          <div class="row">
+          <label for="wf-iso">AP Client Isolation</label>
+          <div class="field-col">
+          <label class="sw"><input id="wf-iso" type="checkbox"><span></span></label>
+          <p class="help">Blocks wireless clients from probing each other directly.</p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="wf-mode">802.11 Mode</label>
+          <div class="field-col">
+          <select id="wf-mode">
+          <option value="bgn">802.11b/g/n Mixed (300 Mbps)</option>
+          <option value="bg">802.11b/g Legacy</option>
+          <option value="g">802.11g Only</option>
+          <option value="b">802.11b Only</option>
+          </select>
+          </div>
+          </div>
+          <div id="wf-ch-row" class="row">
+          <label for="wf-ch">Channel</label>
+          <div class="field-col">
+          <select id="wf-ch" disabled>
+          <option value="auto">Auto</option>
+          <option value="1">Channel 1 (2412 MHz)</option>
+          <option value="2">Channel 2 (2417 MHz)</option>
+          <option value="3">Channel 3 (2422 MHz)</option>
+          <option value="4">Channel 4 (2427 MHz)</option>
+          <option value="5">Channel 5 (2432 MHz)</option>
+          <option value="6">Channel 6 (2437 MHz)</option>
+          <option value="7">Channel 7 (2442 MHz)</option>
+          <option value="8">Channel 8 (2447 MHz)</option>
+          <option value="9">Channel 9 (2452 MHz)</option>
+          <option value="10">Channel 10 (2457 MHz)</option>
+          <option value="11">Channel 11 (2462 MHz)</option>
+          <option value="12">Channel 12 (2467 MHz)</option>
+          <option value="13">Channel 13 (2472 MHz)</option>
+          </select>
+          </div>
+          </div>
+          <div id="wf-bw-row" class="row">
+          <label for="wf-bw">Channel Width</label>
+          <div class="field-col">
+          <select id="wf-bw">
+          <option value="Auto">20 / 40 MHz Auto</option>
+          <option value="20">20 MHz (Best Coexistence)</option>
+          <option value="40">40 MHz (Max Throughput)</option>
+          </select>
+          </div>
+          </div>
+          <p id="wf-relay-hint" class="muted mb-sm hide" hidden aria-hidden="true">Channel and width automatically lock to your upstream Wi-Fi in WISP / Repeater mode.</p>
+          <div class="row">
+          <label for="wf-pwr">Transmit Power</label>
+          <div class="field-col">
+          <select id="wf-pwr">
+          <option value="high">High (Full 4-Antenna Coverage)</option>
+          <option value="medium">Medium (Balanced)</option>
+          <option value="low">Low (Single Room)</option>
+          </select>
+          </div>
+          </div>
+          <div class="row">
+          <label id="sec-wps" for="wps-en">WPS Pairing</label>
+          <div class="field-col">
+          <div class="inline">
+          <label class="sw"><input id="wps-en" type="checkbox"><span></span></label>
+          <button id="btn-wps-pbc" type="button" class="btn sec sm">Start WPS Push-Button</button>
+          <span id="wps-pin" class="mono"></span>
+          </div>
+          </div>
+          </div>
+          <hr class="divider">
+          <h3 id="sec-schedule">Wi-Fi Radio Off-Schedule</h3>
+          <div class="row">
+          <label for="wsch-en">Scheduled Quiet Hours</label>
+          <div class="field-col"><label class="sw"><input id="wsch-en" type="checkbox"><span></span></label></div>
+          </div>
+          <div id="wsch-fields" class="hide" hidden aria-hidden="true">
+          <div class="row">
+          <label for="wsch-start">Turn Radio Off</label>
+          <div class="field-col">
+          <div class="time-range">
+          <input id="wsch-start" type="text" maxlength="5" value="00:00" placeholder="00:00" aria-label="Wi-Fi off start">
+          <span>to</span>
+          <input id="wsch-end" type="text" maxlength="5" value="07:00" placeholder="07:00" aria-label="Wi-Fi off end">
+          </div>
+          </div>
+          </div>
+          <div class="row">
+          <label>Active Days</label>
+          <div class="field-col">
+          <div class="days-grid" id="wsch-days">
+          <label class="day-chip"><input type="checkbox" data-wday="1" checked>Mon</label>
+          <label class="day-chip"><input type="checkbox" data-wday="2" checked>Tue</label>
+          <label class="day-chip"><input type="checkbox" data-wday="3" checked>Wed</label>
+          <label class="day-chip"><input type="checkbox" data-wday="4" checked>Thu</label>
+          <label class="day-chip"><input type="checkbox" data-wday="5" checked>Fri</label>
+          <label class="day-chip"><input type="checkbox" data-wday="6" checked>Sat</label>
+          <label class="day-chip"><input type="checkbox" data-wday="7" checked>Sun</label>
+          </div>
+          </div>
+          </div>
+          </div>
+          <hr class="divider">
+          <h3 id="sec-guest">Guest Wi-Fi Network (VAP)</h3>
+          <div class="row">
+          <label for="gv-en">Enable Guest SSID</label>
+          <div class="field-col"><label class="sw"><input id="gv-en" type="checkbox"><span></span></label></div>
+          </div>
+          <div id="gv-fields" class="hide" hidden aria-hidden="true">
+          <div class="row">
+          <label for="gv-ssid">Guest SSID</label>
+          <div class="field-col">
+          <input id="gv-ssid" type="text" maxlength="32" placeholder="CustomWiFi_Guest" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <p id="err-gv-ssid" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="gv-pwd">Guest Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="gv-pwd" type="password" maxlength="63" placeholder="Blank for open, or 8–63 chars" autocomplete="new-password">
+          <button type="button" class="eye-btn" data-eye="gv-pwd" aria-pressed="false">Show</button>
+          </div>
+          <p id="err-gv-pwd" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-wifi" type="submit" class="btn">Save Wireless Settings</button>
+          </div>
           </form>
         </div>
       </section>
-
-      <!-- ===================== PANEL 5: SYSTEM & SECURITY ===================== -->
       <section id="p-system" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-system">
         <div class="page-head">
           <div>
-            <h2 id="h-system">System, Private LAN &amp; Security</h2>
-            <p>Private subnet DHCP, administrator password, firewall, parental schedules, syslog, and firmware</p>
+          <h2 id="h-system">System, Private LAN &amp; Security</h2>
+          <p>Private subnet DHCP, administrator password, firewall, parental schedules, syslog, and firmware</p>
           </div>
         </div>
-
         <div class="bento-2">
           <form id="f-lan" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Private LAN &amp; DHCP Server</h3>
-            <p class="muted mb-sm">Keep this subnet distinct from your main router (e.g. <strong>192.168.2.1</strong> when main router is 192.168.0.1) so http://__LOGIN_DOMAIN__/ never conflicts.</p>
-            <div class="row">
-              <label for="lan-ip">Router LAN IP</label>
-              <div class="field-col">
-                <input id="lan-ip" type="text" inputmode="decimal" value="192.168.2.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                <p id="err-lan-ip" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="lan-mask">Subnet Mask</label>
-              <div class="field-col">
-                <input id="lan-mask" type="text" inputmode="decimal" value="255.255.255.0" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                <p id="err-lan-mask" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="lan-dhcp">DHCP Server</label>
-              <div class="field-col"><label class="sw"><input id="lan-dhcp" type="checkbox" checked><span></span></label></div>
-            </div>
-            <div class="row">
-              <label for="lan-start">Pool Start IP</label>
-              <div class="field-col">
-                <input id="lan-start" type="text" inputmode="decimal" value="192.168.2.100" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                <p id="err-lan-start" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="lan-end">Pool End IP</label>
-              <div class="field-col">
-                <input id="lan-end" type="text" inputmode="decimal" value="192.168.2.200" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
-                <p id="err-lan-end" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="lan-dns1">Primary DNS</label>
-              <div class="field-col">
-                <input id="lan-dns1" type="text" inputmode="decimal" placeholder="Auto (Router DNS Proxy)">
-                <p id="err-lan-dns1" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="row">
-              <label for="lan-dns2">Secondary DNS</label>
-              <div class="field-col">
-                <input id="lan-dns2" type="text" inputmode="decimal" placeholder="Optional (e.g. 1.1.1.1)">
-                <p id="err-lan-dns2" class="field-err" role="alert"></p>
-              </div>
-            </div>
-            <div class="mt-md">
-              <button id="btn-save-lan" type="submit" class="btn">Save LAN &amp; Reboot</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Private LAN &amp; DHCP Server</h3>
+          <p class="muted mb-sm">Keep this subnet distinct from your main router (e.g. <strong>192.168.2.1</strong> when main router is 192.168.0.1) so http://__LOGIN_DOMAIN__/ never conflicts.</p>
+          <div class="row">
+          <label for="lan-ip">Router LAN IP</label>
+          <div class="field-col">
+          <input id="lan-ip" type="text" inputmode="decimal" value="192.168.2.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-lan-ip" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="lan-mask">Subnet Mask</label>
+          <div class="field-col">
+          <input id="lan-mask" type="text" inputmode="decimal" value="255.255.255.0" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-lan-mask" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="lan-dhcp">DHCP Server</label>
+          <div class="field-col"><label class="sw"><input id="lan-dhcp" type="checkbox" checked><span></span></label></div>
+          </div>
+          <div class="row">
+          <label for="lan-start">Pool Start IP</label>
+          <div class="field-col">
+          <input id="lan-start" type="text" inputmode="decimal" value="192.168.2.100" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-lan-start" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="lan-end">Pool End IP</label>
+          <div class="field-col">
+          <input id="lan-end" type="text" inputmode="decimal" value="192.168.2.200" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+          <p id="err-lan-end" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="lan-dns1">Primary DNS</label>
+          <div class="field-col">
+          <input id="lan-dns1" type="text" inputmode="decimal" placeholder="Auto (Router DNS Proxy)">
+          <p id="err-lan-dns1" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="lan-dns2">Secondary DNS</label>
+          <div class="field-col">
+          <input id="lan-dns2" type="text" inputmode="decimal" placeholder="Optional (e.g. 1.1.1.1)">
+          <p id="err-lan-dns2" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-lan" type="submit" class="btn">Save LAN &amp; Reboot</button>
+          </div>
           </form>
-
           <div>
-            <form id="f-pwd" class="card" novalidate>
-              <input type="hidden" name="csrf_token" value="">
-              <h3>Administrator Password</h3>
-              <p id="sys-nopwd-warn" class="warn mb-sm hide" hidden aria-hidden="true">No password is currently set.</p>
-              <div id="sys-old-row" class="row hide" hidden aria-hidden="true">
-                <label for="sys-old-pwd">Current Password</label>
-                <div class="field-col">
-                  <div class="pwd-wrap">
-                    <input id="sys-old-pwd" type="password" maxlength="32" autocomplete="current-password">
-                    <button type="button" class="eye-btn" data-eye="sys-old-pwd" aria-pressed="false">Show</button>
-                  </div>
-                  <p id="err-sys-old-pwd" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="sys-new-pwd">New Password</label>
-                <div class="field-col">
-                  <div class="pwd-wrap">
-                    <input id="sys-new-pwd" type="password" minlength="4" maxlength="32" placeholder="4–32 characters" autocomplete="new-password">
-                    <button type="button" class="eye-btn" data-eye="sys-new-pwd" aria-pressed="false">Show</button>
-                  </div>
-                  <p id="err-sys-new-pwd" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="sys-cfm-pwd">Confirm Password</label>
-                <div class="field-col">
-                  <div class="pwd-wrap">
-                    <input id="sys-cfm-pwd" type="password" minlength="4" maxlength="32" placeholder="Repeat password" autocomplete="new-password">
-                    <button type="button" class="eye-btn" data-eye="sys-cfm-pwd" aria-pressed="false">Show</button>
-                  </div>
-                  <p id="err-sys-cfm-pwd" class="field-err" role="alert"></p>
-                </div>
-              </div>
-              <p class="help">Remote WAN web administration is permanently disabled for security.</p>
-              <div class="mt-md">
-                <button id="btn-save-pwd" type="submit" class="btn">Update Password</button>
-              </div>
-            </form>
-
-            <form id="f-fw" class="card" novalidate>
-              <input type="hidden" name="csrf_token" value="">
-              <h3>Firewall &amp; Wireless/LAN MAC Filtering</h3>
-              <div class="row">
-                <label for="fw-ping">Block WAN Ping</label>
-                <div class="field-col">
-                  <label class="sw"><input id="fw-ping" type="checkbox" checked><span></span></label>
-                  <p class="help">Stealths the WAN IP against external ICMP ping sweeps.</p>
-                </div>
-              </div>
-              <div class="row">
-                <label for="mac-mode">MAC Filter Policy</label>
-                <div class="field-col">
-                  <select id="mac-mode">
-                    <option value="deny">Blacklist (Block Listed MAC Addresses)</option>
-                    <option value="pass">Whitelist (Allow Only Approved MAC Addresses)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="inline-add">
-                <div>
-                  <label for="mf-mac">MAC Address</label>
-                  <input id="mf-mac" type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocorrect="off" spellcheck="false">
-                </div>
-                <div>
-                  <label for="mf-rem">Device Note</label>
-                  <input id="mf-rem" type="text" maxlength="32" placeholder="Guest / IoT">
-                </div>
-                <div>
-                  <button id="btn-add-mf" type="button" class="btn sec w-full">Add MAC</button>
-                </div>
-              </div>
-              <div id="mf-import-wrap" class="mb-sm hide" hidden aria-hidden="true">
-                <button id="btn-mf-import" type="button" class="btn sec sm">Import All Online Devices to Whitelist</button>
-              </div>
-              <p id="err-mf" class="field-err mb-sm" role="alert"></p>
-              <div class="tbl-wrap">
-                <table>
-                  <caption class="sr-only">MAC filter rules</caption>
-                  <thead><tr><th scope="col">MAC Address</th><th scope="col">Note</th><th scope="col">Action</th></tr></thead>
-                  <tbody id="mac-rows"></tbody>
-                </table>
-              </div>
-              <div id="mac-empty" class="empty-state">No MAC addresses in current filter list.</div>
-              <div class="mt-md">
-                <button id="btn-save-fw" type="submit" class="btn">Save Firewall &amp; MAC Filter</button>
-              </div>
-            </form>
+          <form id="f-pwd" class="card" novalidate>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Administrator Password</h3>
+          <p id="sys-nopwd-warn" class="warn mb-sm hide" hidden aria-hidden="true">No password is currently set.</p>
+          <div id="sys-old-row" class="row hide" hidden aria-hidden="true">
+          <label for="sys-old-pwd">Current Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="sys-old-pwd" type="password" maxlength="32" autocomplete="current-password">
+          <button type="button" class="eye-btn" data-eye="sys-old-pwd" aria-pressed="false">Show</button>
+          </div>
+          <p id="err-sys-old-pwd" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="sys-new-pwd">New Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="sys-new-pwd" type="password" minlength="4" maxlength="32" placeholder="4–32 characters" autocomplete="new-password">
+          <button type="button" class="eye-btn" data-eye="sys-new-pwd" aria-pressed="false">Show</button>
+          </div>
+          <p id="err-sys-new-pwd" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="sys-cfm-pwd">Confirm Password</label>
+          <div class="field-col">
+          <div class="pwd-wrap">
+          <input id="sys-cfm-pwd" type="password" minlength="4" maxlength="32" placeholder="Repeat password" autocomplete="new-password">
+          <button type="button" class="eye-btn" data-eye="sys-cfm-pwd" aria-pressed="false">Show</button>
+          </div>
+          <p id="err-sys-cfm-pwd" class="field-err" role="alert"></p>
+          </div>
+          </div>
+          <p class="help">Remote WAN web administration is permanently disabled for security.</p>
+          <div class="mt-md">
+          <button id="btn-save-pwd" type="submit" class="btn">Update Password</button>
+          </div>
+          </form>
+          <form id="f-fw" class="card" novalidate>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Firewall &amp; Wireless/LAN MAC Filtering</h3>
+          <div class="row">
+          <label for="fw-ping">Block WAN Ping</label>
+          <div class="field-col">
+          <label class="sw"><input id="fw-ping" type="checkbox" checked><span></span></label>
+          <p class="help">Stealths the WAN IP against external ICMP ping sweeps.</p>
+          </div>
+          </div>
+          <div class="row">
+          <label for="mac-mode">MAC Filter Policy</label>
+          <div class="field-col">
+          <select id="mac-mode">
+          <option value="deny">Blacklist (Block Listed MAC Addresses)</option>
+          <option value="pass">Whitelist (Allow Only Approved MAC Addresses)</option>
+          </select>
+          </div>
+          </div>
+          <div class="inline-add">
+          <div>
+          <label for="mf-mac">MAC Address</label>
+          <input id="mf-mac" type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocorrect="off" spellcheck="false">
+          </div>
+          <div>
+          <label for="mf-rem">Device Note</label>
+          <input id="mf-rem" type="text" maxlength="32" placeholder="Guest / IoT">
+          </div>
+          <div>
+          <button id="btn-add-mf" type="button" class="btn sec w-full">Add MAC</button>
+          </div>
+          </div>
+          <div id="mf-import-wrap" class="mb-sm hide" hidden aria-hidden="true">
+          <button id="btn-mf-import" type="button" class="btn sec sm">Import All Online Devices to Whitelist</button>
+          </div>
+          <p id="err-mf" class="field-err mb-sm" role="alert"></p>
+          <div class="tbl-wrap">
+          <table>
+          <caption class="sr-only">MAC filter rules</caption>
+          <thead><tr><th scope="col">MAC Address</th><th scope="col">Note</th><th scope="col">Action</th></tr></thead>
+          <tbody id="mac-rows"></tbody>
+          </table>
+          </div>
+          <div id="mac-empty" class="empty-state">No MAC addresses in current filter list.</div>
+          <div class="mt-md">
+          <button id="btn-save-fw" type="submit" class="btn">Save Firewall &amp; MAC Filter</button>
+          </div>
+          </form>
           </div>
         </div>
-
         <div class="bento-2">
           <form id="f-parent" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Time-Based Access &amp; Domain Filtering</h3>
-            <div class="row">
-              <label for="pc-start">Allowed Hours</label>
-              <div class="field-col">
-                <div class="time-range">
-                  <input id="pc-start" type="text" maxlength="5" value="18:00" aria-label="Allowed start time">
-                  <span>to</span>
-                  <input id="pc-end" type="text" maxlength="5" value="22:00" aria-label="Allowed end time">
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              <label>Allowed Days</label>
-              <div class="field-col">
-                <div class="days-grid" id="pc-days">
-                  <label class="day-chip"><input type="checkbox" data-pday="1" checked>Mon</label>
-                  <label class="day-chip"><input type="checkbox" data-pday="2" checked>Tue</label>
-                  <label class="day-chip"><input type="checkbox" data-pday="3" checked>Wed</label>
-                  <label class="day-chip"><input type="checkbox" data-pday="4" checked>Thu</label>
-                  <label class="day-chip"><input type="checkbox" data-pday="5" checked>Fri</label>
-                  <label class="day-chip"><input type="checkbox" data-pday="6" checked>Sat</label>
-                  <label class="day-chip"><input type="checkbox" data-pday="7" checked>Sun</label>
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              <label for="pc-url-mode">Domain Filter</label>
-              <div class="field-col">
-                <select id="pc-url-mode">
-                  <option value="disable">Disabled (Time Schedule Only)</option>
-                  <option value="deny">Block Listed Domains (Blacklist)</option>
-                  <option value="pass">Allow Listed Domains Only (Whitelist)</option>
-                </select>
-              </div>
-            </div>
-            <div id="pc-url-wrap" class="hide" hidden aria-hidden="true">
-              <div class="inline-add">
-                <div>
-                  <label for="pc-url-in">Domain Keyword (up to 32)</label>
-                  <input id="pc-url-in" type="text" maxlength="64" placeholder="example.com" autocapitalize="none" autocorrect="off" spellcheck="false">
-                </div>
-                <div>
-                  <button id="btn-add-url" type="button" class="btn sec w-full">Add Domain</button>
-                </div>
-              </div>
-              <p id="err-pc-url" class="field-err mb-sm" role="alert"></p>
-              <div class="tbl-wrap mb-sm">
-                <table>
-                  <caption class="sr-only">Filtered domain keywords</caption>
-                  <thead><tr><th scope="col">#</th><th scope="col">Domain / Keyword</th><th scope="col">Action</th></tr></thead>
-                  <tbody id="url-rows"></tbody>
-                </table>
-              </div>
-              <div id="url-empty" class="empty-state mb-sm">No domain keywords added yet.</div>
-            </div>
-            <div class="tbl-wrap">
-              <table>
-                <caption class="sr-only">Devices available for time and domain access control</caption>
-                <thead>
-                  <tr><th scope="col">Device</th><th scope="col">IP</th><th scope="col">MAC</th><th scope="col">Enforce</th></tr>
-                </thead>
-                <tbody id="pc-rows"></tbody>
-              </table>
-            </div>
-            <div id="pc-empty" class="empty-state">No client devices recorded yet.</div>
-            <div class="mt-md">
-              <button id="btn-save-parent" type="submit" class="btn">Save Access Control</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Time-Based Access &amp; Domain Filtering</h3>
+          <div class="row">
+          <label for="pc-start">Allowed Hours</label>
+          <div class="field-col">
+          <div class="time-range">
+          <input id="pc-start" type="text" maxlength="5" value="18:00" aria-label="Allowed start time">
+          <span>to</span>
+          <input id="pc-end" type="text" maxlength="5" value="22:00" aria-label="Allowed end time">
+          </div>
+          </div>
+          </div>
+          <div class="row">
+          <label>Allowed Days</label>
+          <div class="field-col">
+          <div class="days-grid" id="pc-days">
+          <label class="day-chip"><input type="checkbox" data-pday="1" checked>Mon</label>
+          <label class="day-chip"><input type="checkbox" data-pday="2" checked>Tue</label>
+          <label class="day-chip"><input type="checkbox" data-pday="3" checked>Wed</label>
+          <label class="day-chip"><input type="checkbox" data-pday="4" checked>Thu</label>
+          <label class="day-chip"><input type="checkbox" data-pday="5" checked>Fri</label>
+          <label class="day-chip"><input type="checkbox" data-pday="6" checked>Sat</label>
+          <label class="day-chip"><input type="checkbox" data-pday="7" checked>Sun</label>
+          </div>
+          </div>
+          </div>
+          <div class="row">
+          <label for="pc-url-mode">Domain Filter</label>
+          <div class="field-col">
+          <select id="pc-url-mode">
+          <option value="disable">Disabled (Time Schedule Only)</option>
+          <option value="deny">Block Listed Domains (Blacklist)</option>
+          <option value="pass">Allow Listed Domains Only (Whitelist)</option>
+          </select>
+          </div>
+          </div>
+          <div id="pc-url-wrap" class="hide" hidden aria-hidden="true">
+          <div class="inline-add">
+          <div>
+          <label for="pc-url-in">Domain Keyword (up to 32)</label>
+          <input id="pc-url-in" type="text" maxlength="64" placeholder="example.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+          </div>
+          <div>
+          <button id="btn-add-url" type="button" class="btn sec w-full">Add Domain</button>
+          </div>
+          </div>
+          <p id="err-pc-url" class="field-err mb-sm" role="alert"></p>
+          <div class="tbl-wrap mb-sm">
+          <table>
+          <caption class="sr-only">Filtered domain keywords</caption>
+          <thead><tr><th scope="col">#</th><th scope="col">Domain / Keyword</th><th scope="col">Action</th></tr></thead>
+          <tbody id="url-rows"></tbody>
+          </table>
+          </div>
+          <div id="url-empty" class="empty-state mb-sm">No domain keywords added yet.</div>
+          </div>
+          <div class="tbl-wrap">
+          <table>
+          <caption class="sr-only">Devices available for time and domain access control</caption>
+          <thead>
+          <tr><th scope="col">Device</th><th scope="col">IP</th><th scope="col">MAC</th><th scope="col">Enforce</th></tr>
+          </thead>
+          <tbody id="pc-rows"></tbody>
+          </table>
+          </div>
+          <div id="pc-empty" class="empty-state">No client devices recorded yet.</div>
+          <div class="mt-md">
+          <button id="btn-save-parent" type="submit" class="btn">Save Access Control</button>
+          </div>
           </form>
-
           <form id="f-time" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Time Zone &amp; Maintenance <span id="sys-clock" class="pill">--:--</span></h3>
-            <div class="row">
-              <label for="tz-sel">Time Zone</label>
-              <div class="field-col">
-                <select id="tz-sel">
-                  <option value="16">UTC-12:00 Baker Island</option>
-                  <option value="20">UTC-08:00 Pacific Time (US)</option>
-                  <option value="23">UTC-05:00 Eastern Time (US)</option>
-                  <option value="28">UTC+00:00 London / UTC</option>
-                  <option value="31">UTC+01:00 Berlin / Paris</option>
-                  <option value="38">UTC+03:00 Riyadh / Moscow</option>
-                  <option value="44">UTC+05:00 Karachi / Tashkent</option>
-                  <option value="45">UTC+05:30 New Delhi / Mumbai</option>
-                  <option value="47" selected>UTC+06:00 Dhaka / Astana</option>
-                  <option value="49">UTC+07:00 Bangkok / Jakarta</option>
-                  <option value="50">UTC+08:00 Singapore / Beijing</option>
-                  <option value="53">UTC+09:00 Tokyo / Seoul</option>
-                  <option value="56">UTC+10:00 Sydney</option>
-                  <option value="59">UTC+12:00 Auckland</option>
-                </select>
-              </div>
-            </div>
-            <div class="row">
-              <label for="sched-reboot">Nightly Auto-Maintenance</label>
-              <div class="field-col">
-                <label class="sw"><input id="sched-reboot" type="checkbox"><span></span></label>
-                <p class="help">Reboots automatically around 03:00 AM only when network traffic is idle.</p>
-              </div>
-            </div>
-            <div class="mt-md">
-              <button id="btn-save-time" type="submit" class="btn">Save Time &amp; Schedule</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Time Zone &amp; Maintenance <span id="sys-clock" class="pill">--:--</span></h3>
+          <div class="row">
+          <label for="tz-sel">Time Zone</label>
+          <div class="field-col">
+          <select id="tz-sel">
+          <option value="16">UTC-12:00 Baker Island</option>
+          <option value="20">UTC-08:00 Pacific Time (US)</option>
+          <option value="23">UTC-05:00 Eastern Time (US)</option>
+          <option value="28">UTC+00:00 London / UTC</option>
+          <option value="31">UTC+01:00 Berlin / Paris</option>
+          <option value="38">UTC+03:00 Riyadh / Moscow</option>
+          <option value="44">UTC+05:00 Karachi / Tashkent</option>
+          <option value="45">UTC+05:30 New Delhi / Mumbai</option>
+          <option value="47" selected>UTC+06:00 Dhaka / Astana</option>
+          <option value="49">UTC+07:00 Bangkok / Jakarta</option>
+          <option value="50">UTC+08:00 Singapore / Beijing</option>
+          <option value="53">UTC+09:00 Tokyo / Seoul</option>
+          <option value="56">UTC+10:00 Sydney</option>
+          <option value="59">UTC+12:00 Auckland</option>
+          </select>
+          </div>
+          </div>
+          <div class="row">
+          <label for="sched-reboot">Nightly Auto-Maintenance</label>
+          <div class="field-col">
+          <label class="sw"><input id="sched-reboot" type="checkbox"><span></span></label>
+          <p class="help">Reboots automatically around 03:00 AM only when network traffic is idle.</p>
+          </div>
+          </div>
+          <div class="mt-md">
+          <button id="btn-save-time" type="submit" class="btn">Save Time &amp; Schedule</button>
+          </div>
           </form>
         </div>
-
         <div class="bento-2">
-          <div class="card">
-            <h3>Live System Log</h3>
-            <div class="inline">
-              <button id="btn-load-log" type="button" class="btn sec sm">Load / Refresh Syslog</button>
-              <a class="btn sec sm" href="/cgi-bin/DownloadSyslog/RouterSystem.log" download="RouterSystem.log">Download .log</a>
-            </div>
-            <pre id="syslog-out" class="code-pre" aria-live="polite">Click "Load / Refresh Syslog" to inspect live eCos kernel, Wi-Fi, and DHCP events.</pre>
+          <div id="sec-syslog" class="card">
+          <h3>Live System Log</h3>
+          <div class="inline">
+          <button id="btn-load-log" type="button" class="btn sec sm">Load / Refresh Syslog</button>
+          <a class="btn sec sm" href="/cgi-bin/DownloadSyslog/RouterSystem.log" download="RouterSystem.log">Download .log</a>
           </div>
-
+          <pre id="syslog-out" class="code-pre" aria-live="polite">Click "Load / Refresh Syslog" to inspect live eCos kernel, Wi-Fi, and DHCP events.</pre>
+          </div>
           <form id="f-fw-upg" class="card" novalidate>
-            <input type="hidden" name="csrf_token" value="">
-            <h3>Firmware, Backup &amp; Reset</h3>
-            <p class="muted mb-sm">Base eCos: <strong id="sys-ver">-</strong> &middot; 1 MiB H25S80 SPI Flash (748 / 928 KiB used)</p>
-
-            <div class="row">
-              <label for="fw-file">Firmware (.bin)</label>
-              <div class="field-col"><input id="fw-file" type="file" accept=".bin"></div>
-            </div>
-            <div class="row">
-              <label for="cfg-file">Config (.cfg)</label>
-              <div class="field-col"><input id="cfg-file" type="file" accept=".cfg"></div>
-            </div>
-
-            <div id="fw-progress" class="prog-wrap hide" hidden aria-hidden="true" role="region" aria-live="polite">
-              <strong class="warn">DO NOT UNPLUG POWER OR ETHERNET</strong>
-              <progress id="fw-prog-bar" class="prog-native" max="100" value="0"></progress>
-              <div id="fw-prog-txt" class="muted">Uploading firmware…</div>
-            </div>
-
-            <div class="inline mt-md">
-              <button id="btn-upg" type="button" class="btn danger">Flash Firmware</button>
-              <button id="btn-restore-cfg" type="button" class="btn sec">Restore Config</button>
-              <a class="btn sec" href="/cgi-bin/DownloadCfg/RouterCfm.cfg" download="RouterCfm.cfg">Backup Config</a>
-              <button id="btn-reboot" type="button" class="btn sec">Reboot</button>
-              <button id="btn-reset" type="button" class="btn danger">Factory Reset</button>
-            </div>
+          <input type="hidden" name="csrf_token" value="">
+          <h3>Firmware, Backup &amp; Reset</h3>
+          <p class="muted mb-sm">Base eCos: <strong id="sys-ver">-</strong> &middot; 1 MiB H25S80 SPI Flash (748 / 928 KiB used)</p>
+          <div class="row">
+          <label for="fw-file">Firmware (.bin)</label>
+          <div class="field-col"><input id="fw-file" type="file" accept=".bin"></div>
+          </div>
+          <div class="row">
+          <label for="cfg-file">Config (.cfg)</label>
+          <div class="field-col"><input id="cfg-file" type="file" accept=".cfg"></div>
+          </div>
+          <div id="fw-progress" class="prog-wrap hide" hidden aria-hidden="true" role="region" aria-live="polite">
+          <strong class="warn">DO NOT UNPLUG POWER OR ETHERNET</strong>
+          <progress id="fw-prog-bar" class="prog-native" max="100" value="0"></progress>
+          <div id="fw-prog-txt" class="muted">Uploading firmware…</div>
+          </div>
+          <div class="inline mt-md">
+          <button id="btn-upg" type="button" class="btn danger">Flash Firmware</button>
+          <button id="btn-restore-cfg" type="button" class="btn sec">Restore Config</button>
+          <a class="btn sec" href="/cgi-bin/DownloadCfg/RouterCfm.cfg" download="RouterCfm.cfg">Backup Config</a>
+          <button id="btn-reboot" type="button" class="btn sec">Reboot</button>
+          <button id="btn-reset" type="button" class="btn danger">Factory Reset</button>
+          </div>
           </form>
         </div>
       </section>
     </div>
-
     <footer>
       <span>Tenda F6 Minimal OS &middot; Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
       <span>Created by Ruhul Amin Bokshi</span>
     </footer>
   </main>
 </div>
-
-<!-- Accessible Confirmation & Dirty-Form Modal -->
 <div id="modal-confirm" class="modal-backdrop hide" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal-box">
     <h2 id="modal-title">Confirm Action</h2>
@@ -1149,9 +1093,8 @@
     </div>
   </div>
 </div>
-
 <div id="toast" class="toast hide" hidden aria-hidden="true" role="status" aria-live="polite" aria-atomic="true"></div>
-<script src="./crypto.js?v=120" defer></script>
-<script src="./app.js?v=120" defer></script>
+<script src="./crypto.js?v=130" defer></script>
+<script src="./app.js?v=130" defer></script>
 </body>
 </html>

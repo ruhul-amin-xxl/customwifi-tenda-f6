@@ -1,18 +1,9 @@
-/* ============================================================================
- * Tenda F6 Minimal OS Pro Console Controller — Vanilla ES5 (Offline LAN)
- * Created by Ruhul Amin Bokshi
- *
- * SECURITY RULE:
- *   Never assign to innerHTML / outerHTML / insertAdjacentHTML or call eval().
- *   Every dynamic string from the router (SSIDs, hostnames, MACs, IPs, logs,
- *   Wi-Fi scan results) MUST be inserted via textContent or input.value.
- * ============================================================================ */
+/* Tenda F6 Minimal OS console (vanilla ES5). Created by Ruhul Amin Bokshi.
+   Security: never use innerHTML/eval; router strings go via textContent/value only. */
 (function () {
   "use strict";
-
   var LOGIN_DOMAIN = "__LOGIN_DOMAIN__";
   var TABS = ["status", "devices", "wan", "wifi", "system"];
-
   var state = {
     tab: "status",
     timer: null,
@@ -40,7 +31,6 @@
     modalReturnFocus: null,
     loginSalt: ""
   };
-
   // Verified stock index.js statusMsg dictionary
   var WAN_MSG = {
     "0001": "WAN cable unplugged",
@@ -76,7 +66,6 @@
     "0706": "Upstream DHCP conflict",
     "0707": "Main Wi-Fi password incorrect"
   };
-
   // Human-friendly Mbps presets mapped to eCos KB/s values (38528 = Unlimited in stock net-control.js)
   var SPEED_PRESETS = [
     ["", "Unlimited"],
@@ -88,12 +77,10 @@
     ["6400", "50 Mbps (6.25 MB/s)"],
     ["custom", "Custom (KB/s)…"]
   ];
-
   /* ---- Safe DOM Helpers ---- */
   function $(id) {
     return document.getElementById(id);
   }
-
   function setHidden(el, hide) {
     if (!el) return;
     if (hide) {
@@ -106,19 +93,16 @@
       el.removeAttribute("aria-hidden");
     }
   }
-
   function safeEl(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined && text !== null) e.textContent = String(text);
     return e;
   }
-
   function clearEl(el) {
     if (!el) return;
     while (el.firstChild) el.removeChild(el.firstChild);
   }
-
   function renderStats(dlEl, items) {
     if (!dlEl) return;
     clearEl(dlEl);
@@ -149,7 +133,6 @@
       dlEl.appendChild(node);
     }
   }
-
   /* ---- Toast Live Region ---- */
   var toastTimer = null;
   function toast(msg, kind) {
@@ -166,7 +149,6 @@
       setHidden(t, true);
     }, 4000);
   }
-
   /* ---- Validators & Formatters ---- */
   function isIp(s) {
     if (!/^(\d{1,3}\.){3}\d{1,3}$/.test(s || "")) return false;
@@ -177,47 +159,38 @@
     }
     return p[0] !== "0" && p[0] !== "127" && parseInt(p[0], 10) < 224;
   }
-
   function ipToInt(ip) {
     var p = ip.split(".");
     return (((parseInt(p[0], 10) << 24) >>> 0) + ((parseInt(p[1], 10) << 16) >>> 0) + ((parseInt(p[2], 10) << 8) >>> 0) + (parseInt(p[3], 10) >>> 0)) >>> 0;
   }
-
   function isSameSubnet(ipA, ipB, mask) {
     if (!isIp(ipA) || !isIp(ipB) || !/^(\d{1,3}\.){3}\d{1,3}$/.test(mask || "")) return false;
     var m = ipToInt(mask);
     return ((ipToInt(ipA) & m) >>> 0) === ((ipToInt(ipB) & m) >>> 0);
   }
-
   function isHostInSubnet(ip, mask) {
     var a = ipToInt(ip), m = ipToInt(mask);
     var net = (a & m) >>> 0;
     var bcast = (net | (~m >>> 0)) >>> 0;
     return a > net && a < bcast;
   }
-
   function isMac(s) {
     if (!/^([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}$/.test(s || "")) return false;
     var firstByte = parseInt(s.slice(0, 2), 16);
     return (firstByte & 1) === 0;
   }
-
   function normMac(s) {
     return (s || "").replace(/-/g, ":").toUpperCase();
   }
-
   function isWpa(s) {
     return (/^[ -~]{8,63}$/.test(s) || /^[0-9a-fA-F]{64}$/.test(s));
   }
-
   function isSsid(s) {
     return typeof s === "string" && s.trim().length >= 1 && s.length <= 32 && !/[\r\n\0]/.test(s);
   }
-
   function isTimeHHMM(s) {
     return /^([01]\d|2[0-3]):[0-5]\d$/.test(s || "");
   }
-
   function setFieldErr(inputId, msg) {
     var inp = $(inputId);
     var err = $("err-" + inputId);
@@ -228,13 +201,11 @@
     if (err) err.textContent = msg || "";
     return !msg;
   }
-
   function fmtSpeed(v) {
     var kb = parseFloat(v) || 0;
     if (kb >= 1024) return (kb / 1024).toFixed(2) + " MB/s";
     return kb.toFixed(1) + " KB/s";
   }
-
   function fmtTime(sec) {
     var s = parseInt(sec, 10) || 0;
     var d = Math.floor(s / 86400); s %= 86400;
@@ -242,25 +213,21 @@
     var m = Math.floor(s / 60); s %= 60;
     return (d ? d + "d " : "") + (h ? h + "h " : "") + (m ? m + "m " : "") + s + "s";
   }
-
   function fmtMode(m) {
     if (m === "client+ap") return "Bridge Repeater";
     if (m === "wisp") return "Private WISP";
     if (m === "ap") return "Bridge AP";
     return "Private Router";
   }
-
   function syncModeHeaders() {
     var txt = fmtMode(state.relayMode);
     if ($("hdr-mode")) $("hdr-mode").textContent = txt;
     if ($("hdr-mode-mob")) $("hdr-mode-mob").textContent = txt;
-
     var isBridge = state.relayMode === "client+ap" || state.relayMode === "ap";
     setHidden($("stealth-promo-bar"), state.relayMode !== "client+ap");
     setHidden($("stealth-active-bar"), isBridge);
     setHidden($("t-wan"), isBridge);
   }
-
   function formEncode(obj) {
     var out = [];
     for (var k in obj) {
@@ -270,7 +237,6 @@
     }
     return out.join("&");
   }
-
   /* ---- XHR API Client ---- */
   function setBusy(btn, busy) {
     if (!btn) return;
@@ -278,7 +244,6 @@
     if (busy) btn.setAttribute("aria-busy", "true");
     else btn.removeAttribute("aria-busy");
   }
-
   function showInlineLogin(msg) {
     setHidden($("app-shell"), true);
     setHidden($("login-screen"), false);
@@ -291,7 +256,6 @@
       } catch (e) {}
     });
   }
-
   function xhrRaw(method, url, body, contentType, onOk, onErr, onProgress) {
     var xhr = new XMLHttpRequest();
     xhr.open(method, url, true);
@@ -313,7 +277,6 @@
     xhr.onerror = function () { if (onErr) onErr(0); };
     xhr.send(body || null);
   }
-
   function apiGet(url, onOk, onErr) {
     xhrRaw("GET", url, null, null, function (txt) {
       if (txt.indexOf("<!DOCTYPE") !== -1 || txt.indexOf("<html") !== -1) {
@@ -328,7 +291,6 @@
       }
     }, onErr);
   }
-
   function apiPost(key, btn, url, obj, onDone) {
     if (state.inFlight[key]) return;
     state.inFlight[key] = true;
@@ -354,7 +316,6 @@
       }
     });
   }
-
   function waitForMinimalOsAndNavigate(targetHost, delayMs) {
     var candidates = [];
     if (targetHost) {
@@ -363,7 +324,6 @@
     candidates.push(".");
     candidates.push("http://192.168.2.1");
     candidates.push("http://" + LOGIN_DOMAIN);
-
     setTimeout(function () {
       var tries = 0;
       var done = false;
@@ -389,7 +349,6 @@
       }, 2000);
     }, delayMs);
   }
-
   function handleSaveResp(res, panelId, onOk, nextHost) {
     var code = String(res && res.errCode != null ? res.errCode : "-1");
     if (code === "0") {
@@ -413,7 +372,6 @@
       toast("Operation failed (code " + code + ").", "err");
     }
   }
-
   /* ---- Accessible Modal ---- */
   function openModal(opts) {
     var backdrop = $("modal-confirm");
@@ -426,7 +384,6 @@
     okBtn.textContent = opts.okLabel || "Confirm";
     okBtn.className = "btn " + (opts.danger === false ? "" : "danger");
     cancelBtn.textContent = opts.cancelLabel || "Cancel";
-
     var typeWrap = $("modal-type-wrap");
     var typeIn = $("modal-type-in");
     typeIn.value = "";
@@ -442,12 +399,10 @@
       okBtn.disabled = false;
       typeIn.oninput = null;
     }
-
     setHidden(backdrop, false);
     if (opts.requireWord) typeIn.focus();
     else cancelBtn.focus();
   }
-
   function closeModal() {
     setHidden($("modal-confirm"), true);
     state.modalOnOk = null;
@@ -455,10 +410,9 @@
       state.modalReturnFocus.focus();
     }
   }
-
   /* ---- ARIA Tab Controller + Dirty Guard ---- */
-  function requestTabSwitch(targetTab) {
-    if (targetTab === state.tab) return;
+  function requestTabSwitch(targetTab, after) {
+    if (targetTab === state.tab) { if (after) after(); return; }
     if (state.dirtyPanels[state.tab]) {
       openModal({
         title: "Unsaved Changes",
@@ -469,18 +423,77 @@
         onConfirm: function () {
           state.dirtyPanels[state.tab] = false;
           activateTab(targetTab);
+          if (after) after();
         }
       });
       return;
     }
     activateTab(targetTab);
+    if (after) after();
   }
-
+  /* Feature Hub: tab|anchor|title|description + search keywords */
+  var FEATURES = [
+    "devices|f-qos|Clients & Speed Limits|QoS per-device Mbps rename block live traffic",
+    "devices|f-static|Static IP Reservations|DHCP fixed IP lease pin device",
+    "devices|blk-card|Blocked Devices|blacklist unblock banned MAC",
+    "wan|f-wan|Internet (WAN)|PPPoE static IP DHCP MAC clone MTU uplink",
+    "wan|f-portfwd|Port Forwarding|virtual server open port NAT rule",
+    "wan|f-nat|UPnP & DMZ|automatic port mapping DMZ host",
+    "wan|f-ddns|Dynamic DNS (DDNS)|no-ip dyndns domain hostname",
+    "wifi|f-wifi|Wi-Fi Name & Password|SSID security channel bandwidth power hide isolation",
+    "wifi|sec-guest|Guest Wi-Fi|guest SSID VAP visitors separate network",
+    "wifi|sec-wps|WPS Pairing|push button PIN connect",
+    "wifi|sec-schedule|Wi-Fi Schedule|quiet hours radio off timer",
+    "wifi|f-relay|Operating Mode|WISP repeater access point AP bridge scan uplink",
+    "system|f-lan|LAN, DHCP & DNS|router IP subnet pool DNS server adblock",
+    "system|f-pwd|Admin Password|login password security",
+    "system|f-fw|MAC Filter & Firewall|whitelist blacklist block WAN ping",
+    "system|f-parent|Parental Control|time schedule domain filter website block",
+    "system|f-time|Time Zone & Clock|timezone NTP auto maintenance reboot schedule",
+    "system|sec-syslog|System Log|syslog events download log",
+    "system|f-fw-upg|Backup & Restore Config|download upload cfg settings file",
+    "system|f-fw-upg|Firmware, Reboot & Reset|upgrade flash bin reboot factory reset",
+    "quickset|./quickset.html|Quick Setup Wizard|guided first setup"
+  ];
+  function gotoFeature(tab, anchor, focusId) {
+    if (tab === "quickset") { location.href = anchor; return; }
+    var go = function () {
+      setTimeout(function () {
+        var el = $(anchor);
+        if (!el || el.hidden) {
+          toast("That section is unavailable in the current mode.", "err");
+          el = $("h-" + tab);
+        }
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el && el.classList) {
+          el.classList.add("flash");
+          setTimeout(function () { el.classList.remove("flash"); }, 1600);
+        }
+        if (focusId && $(focusId)) $(focusId).focus();
+      }, 60);
+    };
+    if (state.tab === tab) go(); else requestTabSwitch(tab, go);
+  }
+  function renderHub() {
+    var q = ($("hub-search").value || "").toLowerCase(), grid = $("hub-grid"), shown = 0;
+    clearEl(grid);
+    FEATURES.forEach(function (f) {
+      var p = f.split("|");
+      if (q && f.toLowerCase().indexOf(q) === -1) return;
+      shown++;
+      var b = safeEl("button", "hub-tile");
+      b.type = "button";
+      b.appendChild(safeEl("b", null, p[2]));
+      b.appendChild(safeEl("span", null, p[3]));
+      b.onclick = function () { gotoFeature(p[0], p[1]); };
+      grid.appendChild(b);
+    });
+    setHidden($("hub-empty"), shown > 0);
+  }
   function stopPolling() {
     clearInterval(state.timer);
     state.timer = null;
   }
-
   function startPolling() {
     stopPolling();
     if (!state.autoRefresh || document.hidden) return;
@@ -492,7 +505,6 @@
       }, 4500);
     }
   }
-
   function activateTab(name) {
     state.tab = name;
     stopPolling();
@@ -515,7 +527,6 @@
     else if (name === "wifi") { loadWifi(); loadRelay(); }
     else if (name === "system") { loadSystem(); loadFirewallPanel(); loadParentControl(); }
   }
-
   /* ---- PANEL 1: OVERVIEW ---- */
   function showStatusSkeletons() {
     renderStats($("dl-status"), [
@@ -527,7 +538,6 @@
       { label: "Main Router Identity", skeleton: true }
     ]);
   }
-
   function loadStatus() {
     apiGet("goform/getStatus?random=" + Math.random() + "&modules=" + encodeURIComponent("internetStatus,deviceStatistics,systemInfo,wanAdvCfg,wifiRelay"), function (d) {
       var is = d.internetStatus || {};
@@ -537,19 +547,16 @@
       state.wanAdv = d.wanAdvCfg || {};
       state.relayMode = wr.wifiRelayType || "disabled";
       syncModeHeaders();
-
       var code = is.wanConnectStatus || "";
       var stDigit = code.slice(1, 2), wanDigit = code.slice(2, 3), msgKey = code.slice(3, 7);
       var isBridge = state.relayMode === "client+ap" || state.relayMode === "ap" || wanDigit === "0";
       $("st-net").textContent = WAN_MSG[msgKey] || ("Connection State " + (code || "-"));
       $("st-dot").className = "dot " + (stDigit === "3" ? "ok" : (stDigit === "2" ? "" : "err"));
       setHidden($("st-clone-wrap"), msgKey !== "0205");
-
       var hostIp = isIp(location.hostname) ? location.hostname : "";
       var wanIpValid = isIp(si.statusWanIP) && si.statusWanIP !== "0.0.0.0" ? si.statusWanIP : "";
       var mgmtIp = isBridge ? (hostIp || wanIpValid || si.lanIP || "-") : (si.lanIP || hostIp || "-");
       var clientCnt = ds.statusOnlineNumber || "0";
-
       // Update Live Topology Map
       $("topo-up-name").textContent = wr.wifiRelaySSID ? ("Main Wi-Fi: " + wr.wifiRelaySSID) : "Upstream WAN / Main Router";
       $("topo-up-sub").textContent = isBridge ? "Layer-2 Bridge (All clients exposed)" : ("Gateway: " + (si.statusWanGaterway || "Auto") + " • WAN: " + (wanIpValid || "-"));
@@ -558,7 +565,6 @@
       $("topo-lan-tag").textContent = isBridge ? "Shared Subnet" : "Private NAT";
       $("topo-dev-cnt").textContent = clientCnt + (clientCnt === "1" ? " Device" : " Devices");
       $("topo-dev-sub").textContent = isBridge ? "Wi-Fi clients only" : "All Wired + Wi-Fi hidden behind NAT";
-
       renderStats($("dl-status"), [
         { id: "st-clients", label: "Active Devices", value: clientCnt },
         { id: "st-down", label: "Live Download", value: fmtSpeed(ds.statusDownSpeed), cls: "down", hide: isBridge },
@@ -567,7 +573,6 @@
         { id: "st-lan", label: "Console IP", value: mgmtIp },
         { id: "st-id", label: "Main Router Identity", value: isBridge ? "All Devices Exposed" : '"router" (1 Device Only)' }
       ]);
-
       setHidden($("st-wan-card"), isBridge);
       if (!isBridge) {
         var dnsTxt = [si.statusWanDns1, si.statusWanDns2].filter(Boolean).join(", ") || "-";
@@ -582,13 +587,11 @@
       }
     });
   }
-
   /* ---- PANEL 2: DEVICES & BANDWIDTH QOS ---- */
   function fmtLimitVal(v) {
     var n = parseInt(v, 10);
     return (!n || n >= 38401) ? "" : String(n);
   }
-
   function normLimitOut(v) {
     var s = String(v == null ? "" : v).trim();
     if (!s) return "38528";
@@ -596,7 +599,6 @@
     if (isNaN(n) || n <= 0 || n >= 38401) return "38528";
     return String(n);
   }
-
   function buildLimitCell(initRaw, cls, labelTxt) {
     var td = safeEl("td");
     var wrap = safeEl("div", "lim-cell");
@@ -619,39 +621,33 @@
     inp.value = val;
     if (matched) { sel.value = val; setHidden(inp, true); }
     else { sel.value = "custom"; }
-
     sel.onchange = function () {
       state.dirtyPanels.devices = true;
       if (sel.value === "custom") { setHidden(inp, false); inp.focus(); }
       else { inp.value = sel.value; setHidden(inp, true); }
     };
     inp.oninput = function () { state.dirtyPanels.devices = true; };
-
     wrap.appendChild(sel);
     wrap.appendChild(inp);
     td.appendChild(wrap);
     return td;
   }
-
   function renderDevicesTable() {
     var tbody = $("dev-rows");
     clearEl(tbody);
     var isBridge = state.relayMode === "client+ap" || state.relayMode === "ap";
     var query = ($("dev-search").value || "").toLowerCase().trim();
-
     setHidden($("dev-bridge-banner"), !isBridge);
     setHidden($("btn-switch-wisp"), state.relayMode !== "client+ap");
     setHidden($("dev-qos-note"), isBridge);
     setHidden($("th-spd"), isBridge);
     setHidden($("th-dlim"), isBridge);
     setHidden($("th-ulim"), isBridge);
-
     var list = state.qosOnline.slice().filter(function (d) {
       if (!query) return true;
       var hay = ((d.qosListRemark || "") + " " + (d.qosListHostname || "") + " " + (d.qosListIP || "") + " " + (d.qosListMac || "")).toLowerCase();
       return hay.indexOf(query) !== -1;
     });
-
     var sk = state.qosSort.key, asc = state.qosSort.asc ? 1 : -1;
     list.sort(function (a, b) {
       var va, vb;
@@ -673,17 +669,14 @@
       vb = isIp(b.qosListIP || "") ? ipToInt(b.qosListIP) : 0;
       return (va - vb) * asc;
     });
-
     $("dev-count").textContent = String(state.qosOnline.length);
     setHidden($("dev-empty"), list.length > 0);
     setHidden($("dev-save-wrap"), isBridge || !list.length);
-
     for (var i = 0; i < list.length; i++) {
       (function (dev) {
         var tr = safeEl("tr");
         var mac = normMac(dev.qosListMac);
         tr.setAttribute("data-mac", mac);
-
         var tdName = safeEl("td");
         var nmWrap = safeEl("div", "dev-name-wrap");
         var nmIn = safeEl("input", "dev-name-in");
@@ -698,23 +691,19 @@
         }
         tdName.appendChild(nmWrap);
         tr.appendChild(tdName);
-
         var tdIp = safeEl("td");
         tdIp.appendChild(safeEl("div", null, dev.qosListIP || "-"));
         tdIp.appendChild(safeEl("div", "mono", mac || "-"));
         tr.appendChild(tdIp);
-
         var tdLink = safeEl("td");
         var isWifi = dev.qosListConnectType === "wifi";
         tdLink.appendChild(safeEl("span", isWifi ? "pill" : "pill wired", isWifi ? "2.4 GHz Wi-Fi" : "Ethernet LAN"));
         tr.appendChild(tdLink);
-
         if (!isBridge) {
           tr.appendChild(safeEl("td", null, fmtSpeed(dev.qosListDownSpeed) + " / " + fmtSpeed(dev.qosListUpSpeed)));
           tr.appendChild(buildLimitCell(dev.qosListDownLimit, "qos-down", "Down limit for " + mac));
           tr.appendChild(buildLimitCell(dev.qosListUpLimit, "qos-up", "Up limit for " + mac));
         }
-
         var tdAct = safeEl("td");
         var actWrap = safeEl("div", "inline");
         if (!isBridge && isIp(dev.qosListIP || "") && isMac(mac)) {
@@ -734,7 +723,6 @@
         tbody.appendChild(tr);
       })(list[i]);
     }
-
     var bbody = $("blk-rows");
     clearEl(bbody);
     setHidden($("blk-card"), !state.qosBlocked.length);
@@ -755,7 +743,6 @@
       })(state.qosBlocked[j]);
     }
   }
-
   function loadDevices(force) {
     if (state.dirtyPanels.devices && !force) return;
     apiGet("goform/getQos?random=" + Math.random() + "&modules=" + encodeURIComponent("localhost,onlineList,blackList,macFilter"), function (d) {
@@ -766,7 +753,6 @@
       renderDevicesTable();
     });
   }
-
   function submitQosList(targetMac, targetAllow, btnEl) {
     var rows = $("dev-rows").querySelectorAll("tr[data-mac]");
     var editMap = {};
@@ -793,7 +779,6 @@
       editMap[m] = ent;
     }
     if (limitedCount > 20) return toast("At most 20 devices can carry active speed limits.", "err");
-
     // Verified eCos tab order: hostname \t remark \t MAC \t upLimit \t downLimit \t access
     var lines = [];
     for (var j = 0; j < state.qosOnline.length; j++) {
@@ -813,12 +798,10 @@
       if (targetMac && bmac === targetMac && targetAllow) continue;
       lines.push((b.qosListHostname || "") + "\t" + (b.qosListRemark || "") + "\t" + bmac + "\t0\t0\tfalse");
     }
-
     apiPost("qos", btnEl || $("btn-save-qos"), "goform/setQos", { module1: "qosList", qosList: lines.join("\n") }, function (res) {
       handleSaveResp(res, "devices", function () { loadDevices(true); });
     });
   }
-
   function exportDevicesCsv() {
     var rows = ["Name,Hostname,IP,MAC,Interface,Down_KBs,Up_KBs,DownLimit_KBs,UpLimit_KBs"];
     for (var i = 0; i < state.qosOnline.length; i++) {
@@ -845,7 +828,6 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-
   /* ---- Static DHCP IP Reservations ---- */
   function renderStaticTable() {
     var tbody = $("static-rows");
@@ -871,7 +853,6 @@
       })(i, state.staticList[i]);
     }
   }
-
   function loadStaticReservations() {
     apiGet("goform/getNAT?random=" + Math.random() + "&modules=" + encodeURIComponent("staticIPList,lanCfg"), function (d) {
       state.staticList = d.staticIPList || [];
@@ -879,14 +860,12 @@
       renderStaticTable();
     });
   }
-
   function quickReserveDevice(ip, mac, name) {
     $("st-res-ip").value = ip;
     $("st-res-mac").value = mac;
     $("st-res-name").value = name || "";
     addStaticEntry();
   }
-
   function addStaticEntry() {
     var ip = $("st-res-ip").value.trim();
     var mac = normMac($("st-res-mac").value.trim());
@@ -908,7 +887,6 @@
     renderStaticTable();
     toast("Added reservation — click Save Reservations to apply.", "ok");
   }
-
   function saveStaticReservations() {
     var lines = [];
     for (var i = 0; i < state.staticList.length; i++) {
@@ -919,7 +897,6 @@
       handleSaveResp(res, "devices", loadStaticReservations);
     });
   }
-
   function quickSwitchToWisp(triggerBtn) {
     openModal({
       title: 'Enable Private Router Mode (Appear as "router")?',
@@ -947,7 +924,6 @@
       }
     });
   }
-
   /* ---- PANEL 3: WAN & NAT ---- */
   function toggleWanFields() {
     var t = $("wan-type").value;
@@ -957,7 +933,6 @@
   function toggleMacField() {
     setHidden($("wan-mac-manual"), $("wan-mac-mode").value !== "manual");
   }
-
   function loadWan() {
     apiGet("goform/getWAN?random=" + Math.random() + "&modules=" + encodeURIComponent("lanCfg,wanBasicCfg,wanAdvCfg,internetStatus"), function (d) {
       var wb = d.wanBasicCfg || {}, wa = d.wanAdvCfg || {};
@@ -977,7 +952,6 @@
       state.dirtyPanels.wan = false;
     });
   }
-
   function saveWan() {
     var t = $("wan-type").value;
     var ok = true;
@@ -995,7 +969,6 @@
       : (macMode === "clone" ? (state.wanAdv.macHost || "") : normMac($("wan-mac-val").value.trim()));
     if (macMode === "manual" && !isMac(macVal)) ok = setFieldErr("wan-mac-val", "Use format AA:BB:CC:DD:EE:FF.") && ok;
     if (!ok) return toast("Fix highlighted WAN fields first.", "err");
-
     var autoMtu = t === "pppoe" ? "1492" : "1500";
     apiPost("wan", $("btn-save-wan"), "goform/setWAN", {
       module1: "wanBasicCfg", module2: "wanAdvCfg",
@@ -1022,7 +995,6 @@
       }, function (r2) { handleSaveResp(r2, "wan", loadWan); });
     });
   }
-
   function renderPortList() {
     var tbody = $("pf-rows");
     clearEl(tbody);
@@ -1049,7 +1021,6 @@
       })(i, state.portList[i]);
     }
   }
-
   function loadNatPanel() {
     apiGet("goform/getNAT?random=" + Math.random() + "&modules=" + encodeURIComponent("portList,dmz,upnp,ddns"), function (d) {
       state.portList = d.portList || [];
@@ -1059,7 +1030,6 @@
       $("dmz-ip").value = dmz.dmzHostIP || "";
       setHidden($("dmz-ip-row"), !$("dmz-en").checked);
       $("upnp-en").checked = upnp.upnpEn !== "false";
-
       $("ddns-en").checked = ddns.ddnsEn === "true";
       if (ddns.ddnsServer) $("ddns-srv").value = ddns.ddnsServer;
       $("ddns-host").value = ddns.ddnsDomain || "";
@@ -1070,7 +1040,6 @@
       state.dirtyPanels.wan = false;
     });
   }
-
   function addPortRule() {
     var err = $("err-pf");
     var name = $("pf-name").value.trim();
@@ -1095,7 +1064,6 @@
     state.dirtyPanels.wan = true;
     renderPortList();
   }
-
   function savePortForwarding() {
     var parts = [];
     for (var i = 0; i < state.portList.length; i++) {
@@ -1106,7 +1074,6 @@
       handleSaveResp(res, "wan", loadNatPanel);
     });
   }
-
   function saveDmzUpnp() {
     var dmzOn = $("dmz-en").checked;
     var dmzIp = $("dmz-ip").value.trim();
@@ -1116,7 +1083,6 @@
       module2: "upnp", upnpEn: $("upnp-en").checked ? "true" : "false"
     }, function (res) { handleSaveResp(res, "wan", loadNatPanel); });
   }
-
   function saveDdns() {
     apiPost("ddns", $("btn-save-ddns"), "goform/setNAT", {
       module1: "ddns",
@@ -1127,7 +1093,6 @@
       ddnsPwd: $("ddns-pass").value
     }, function (res) { handleSaveResp(res, "wan", loadNatPanel); });
   }
-
   /* ---- PANEL 4: WIRELESS & OPERATING MODE ---- */
   function syncWifiPasswordRules() {
     var open = $("wf-sec").value === "none";
@@ -1135,7 +1100,6 @@
     if (open) $("wf-pwd").removeAttribute("minlength");
     else $("wf-pwd").setAttribute("minlength", "8");
   }
-
   function loadWifi() {
     apiGet("goform/getWifi?random=" + Math.random() + "&modules=" + encodeURIComponent("wifiEn,wifiBasicCfg,wifiAdvCfg,wifiPower,wifiTime,wifiWPS,wifiVirSsid"), function (d) {
       var we = d.wifiEn || {}, wb = d.wifiBasicCfg || {}, wa = d.wifiAdvCfg || {};
@@ -1148,7 +1112,6 @@
       $("wf-pwd").value = wb.wifiPwd || "";
       $("wf-hide").checked = wb.wifiHideSSID === "true";
       if (wa.wifiMode) $("wf-mode").value = wa.wifiMode;
-
       var chSel = $("wf-ch");
       var maxCh = parseInt(wa.wifiMaxChannel, 10) || 11;
       for (var i = 0; i < chSel.options.length; i++) {
@@ -1159,19 +1122,15 @@
       chSel.value = wa.wifiChannel || "auto";
       var rawBw = String(wa.wifiBandwidth || "Auto");
       $("wf-bw").value = rawBw.toLowerCase() === "auto" ? "Auto" : rawBw;
-
       var pwrUi = wp.wifiPower === "normal" ? "medium" : (wp.wifiPower || "high");
       $("wf-pwr").value = pwrUi;
-
       var lockedCh = state.relayMode === "client+ap" || state.relayMode === "wisp";
       setHidden($("wf-ch-row"), lockedCh);
       setHidden($("wf-bw-row"), lockedCh);
       setHidden($("wf-relay-hint"), !lockedCh);
       $("wf-cur").textContent = "Ch " + (wa.wifiChannelCurrent || "-") + " • " + (wa.wifiBandwidthCurrent || "-") + " MHz";
-
       $("wps-en").checked = wps.wpsEn === "true";
       $("wps-pin").textContent = wps.wpsPIN ? ("PIN: " + wps.wpsPIN) : "";
-
       $("wsch-en").checked = wt.wifiTimeEn === "true";
       setHidden($("wsch-fields"), !$("wsch-en").checked);
       if (wt.wifiTimeClose && wt.wifiTimeClose.indexOf("-") !== -1) {
@@ -1186,7 +1145,6 @@
           dayChecks[k].checked = wt.wifiTimeDate.charAt(idx) === "1";
         }
       }
-
       $("gv-en").checked = String(wv.multiWifiEnable) === "1";
       $("gv-ssid").value = wv.multiWifiSSID || "";
       $("gv-pwd").value = wv.multiWifiPwd || "";
@@ -1194,12 +1152,10 @@
       syncWifiPasswordRules();
       state.dirtyPanels.wifi = false;
     });
-
     apiGet("goform/getNAT?random=" + Math.random() + "&modules=apIsolation", function (d) {
       if (d && d.apIsolation) $("wf-iso").checked = d.apIsolation.apIsolationEn === "true";
     });
   }
-
   function getWifiScheduleBits() {
     var checks = $("wsch-days").querySelectorAll("input[data-wday]");
     var bits = ["0", "0", "0", "0", "0", "0", "0", "0"];
@@ -1212,7 +1168,6 @@
     bits[0] = all ? "1" : "0";
     return bits.join("");
   }
-
   function saveWifi() {
     var ssid = $("wf-ssid").value, sec = $("wf-sec").value, pwd = $("wf-pwd").value;
     var ok = true;
@@ -1227,15 +1182,12 @@
       setFieldErr("gv-ssid", ""); setFieldErr("gv-pwd", "");
     }
     if (!ok) return toast("Fix highlighted Wi-Fi fields first.", "err");
-
     var wschOn = $("wsch-en").checked;
     var tStart = $("wsch-start").value.trim(), tEnd = $("wsch-end").value.trim();
     if (wschOn && (!isTimeHHMM(tStart) || !isTimeHHMM(tEnd))) {
       return toast("Wi-Fi schedule times must use HH:MM (00:00–23:59).", "err");
     }
-
     var eCosPwr = $("wf-pwr").value === "medium" ? "normal" : $("wf-pwr").value;
-
     apiPost("wifi", $("btn-save-wifi"), "goform/setWifi", {
       module1: "wifiEn", wifiEn: $("wf-en").checked ? "true" : "false",
       module2: "wifiBasicCfg", wifiSSID: ssid, wifiSecurityMode: sec, wifiPwd: pwd, wifiHideSSID: $("wf-hide").checked ? "true" : "false",
@@ -1251,7 +1203,6 @@
       }, function (r2) { handleSaveResp(r2, "wifi", loadWifi); });
     });
   }
-
   function loadRelay() {
     apiGet("goform/getWifiRelay?random=" + Math.random() + "&modules=" + encodeURIComponent("wifiEn,wifiRelay"), function (d) {
       var wr = d.wifiRelay || {};
@@ -1271,7 +1222,6 @@
       setHidden($("rl-up"), state.relayMode === "disabled" || state.relayMode === "ap");
     });
   }
-
   function makeSignalBars(dbm) {
     var n = parseInt(dbm, 10) || -95;
     if (n > 0) n = -n;
@@ -1283,7 +1233,6 @@
     }
     return wrap;
   }
-
   function scanUpstream() {
     var btn = $("rl-scan-btn");
     setBusy(btn, true);
@@ -1333,7 +1282,6 @@
       toast("Wi-Fi scan timed out.", "err");
     });
   }
-
   function saveRelay() {
     var m = $("rl-mode").value;
     var sub = {
@@ -1366,7 +1314,6 @@
       }
     });
   }
-
   /* ---- PANEL 5: SYSTEM & SECURITY ---- */
   function loadSystem() {
     apiGet("goform/getSysTools?random=" + Math.random() + "&modules=" + encodeURIComponent("loginAuth,lanCfg,softWare,wifiRelay,sysTime"), function (d) {
@@ -1379,7 +1326,6 @@
       setHidden($("sys-nopwd-warn"), state.hasPwd);
       setHidden($("nopwd-bar"), state.hasPwd);
       setHidden($("f-lan"), wr.wifiRelayType === "ap" || wr.wifiRelayType === "client+ap");
-
       var lanLoaded = !!(lc.lanIP && lc.lanMask);
       state.lanLoaded = lanLoaded;
       $("btn-save-lan").disabled = !lanLoaded;
@@ -1398,7 +1344,6 @@
       state.dirtyPanels.system = false;
     });
   }
-
   function saveLan() {
     var ip = $("lan-ip").value.trim(), mask = $("lan-mask").value.trim();
     var s = $("lan-start").value.trim(), e = $("lan-end").value.trim();
@@ -1406,7 +1351,6 @@
     var dhcpOn = $("lan-dhcp").checked;
     var ok = true;
     ["lan-ip", "lan-mask", "lan-start", "lan-end", "lan-dns1", "lan-dns2"].forEach(function (id) { setFieldErr(id, ""); });
-
     if (!isIp(ip)) ok = setFieldErr("lan-ip", "Invalid LAN IPv4 address.") && ok;
     if (mask !== "255.255.255.0" && mask !== "255.255.0.0" && mask !== "255.0.0.0") {
       ok = setFieldErr("lan-mask", "Mask must be 255.255.255.0, 255.255.0.0, or 255.0.0.0.") && ok;
@@ -1427,7 +1371,6 @@
     if (d1 && !isIp(d1)) ok = setFieldErr("lan-dns1", "Invalid Primary DNS.") && ok;
     if (d2 && !isIp(d2)) ok = setFieldErr("lan-dns2", "Invalid Secondary DNS.") && ok;
     if (!ok) return toast("Fix highlighted LAN / DHCP errors first.", "err");
-
     if (!state.lanLoaded) return toast("LAN settings were not loaded from the router, so saving is disabled.", "err");
     var payload = {
       module1: "lanCfg", lanIP: ip, lanMask: mask,
@@ -1448,13 +1391,11 @@
       }
     });
   }
-
   function renderMacFilterTable() {
     var mode = $("mac-mode").value;
     var tbody = $("mac-rows");
     clearEl(tbody);
     setHidden($("mf-import-wrap"), mode !== "pass");
-
     // In Whitelist ("pass") mode, guarantee local console MAC is always present so user cannot lock themselves out
     if (mode === "pass" && state.localHostMac) {
       var hasLocal = false;
@@ -1468,7 +1409,6 @@
         state.macFilterList.unshift({ filterMode: "pass", mac: state.localHostMac, hostname: "", remark: "This Console Device" });
       }
     }
-
     var shown = 0;
     for (var i = 0; i < state.macFilterList.length; i++) {
       if (state.macFilterList[i].filterMode !== mode) continue;
@@ -1497,7 +1437,6 @@
     }
     setHidden($("mac-empty"), shown > 0);
   }
-
   function addMacFilterEntry() {
     var mac = normMac($("mf-mac").value.trim());
     var rem = $("mf-rem").value.replace(/[\t\r\n]/g, "").trim();
@@ -1519,7 +1458,6 @@
     state.dirtyPanels.system = true;
     renderMacFilterTable();
   }
-
   function importOnlineToWhitelist() {
     for (var i = 0; i < state.macOnlineList.length; i++) {
       var o = state.macOnlineList[i];
@@ -1537,7 +1475,6 @@
     renderMacFilterTable();
     toast("Imported online devices into Whitelist — click Save to apply.", "ok");
   }
-
   function loadFirewallPanel() {
     apiGet("goform/getNAT?random=" + Math.random() + "&modules=" + encodeURIComponent("ping,macFilter,localhost,onlineList"), function (d) {
       if (d.ping) $("fw-ping").checked = d.ping.pingEn !== "false";
@@ -1550,7 +1487,6 @@
       renderMacFilterTable();
     });
   }
-
   function saveFirewallPanel() {
     var mode = $("mac-mode").value;
     var lines = [];
@@ -1565,7 +1501,6 @@
       module2: "macFilter", filterMode: mode, macFilterList: lines.join("\n")
     }, function (res) { handleSaveResp(res, "system", loadFirewallPanel); });
   }
-
   function renderDomainFilterTable() {
     var mode = $("pc-url-mode").value;
     setHidden($("pc-url-wrap"), mode === "disable");
@@ -1591,7 +1526,6 @@
       })(i, state.parentUrls[i]);
     }
   }
-
   function addDomainEntry() {
     var raw = $("pc-url-in").value.trim().toLowerCase();
     var err = $("err-pc-url");
@@ -1607,7 +1541,6 @@
     state.dirtyPanels.system = true;
     renderDomainFilterTable();
   }
-
   function getParentScheduleBits() {
     var checks = $("pc-days").querySelectorAll("input[data-pday]");
     var bits = ["0", "0", "0", "0", "0", "0", "0", "0"];
@@ -1620,7 +1553,6 @@
     bits[0] = all ? "1" : "0";
     return bits.join("");
   }
-
   function loadParentControl() {
     apiGet("goform/getParentControl?random=" + Math.random() + "&modules=" + encodeURIComponent("parentCtrlList,parentAccessCtrl"), function (d) {
       state.parentList = d.parentCtrlList || [];
@@ -1641,7 +1573,6 @@
       if (pa.parentCtrlURLFilterMode) $("pc-url-mode").value = pa.parentCtrlURLFilterMode;
       state.parentUrls = Array.isArray(pa.parentCtrlURL) ? pa.parentCtrlURL.slice() : [];
       renderDomainFilterTable();
-
       var tbody = $("pc-rows");
       clearEl(tbody);
       setHidden($("pc-empty"), state.parentList.length > 0);
@@ -1664,7 +1595,6 @@
       }
     });
   }
-
   function saveParentControl() {
     var st = $("pc-start").value.trim(), en = $("pc-end").value.trim();
     if (!isTimeHHMM(st) || !isTimeHHMM(en)) return toast("Schedule times must use HH:MM.", "err");
@@ -1685,14 +1615,12 @@
       urlList: state.parentUrls.join("\n")
     }, function (res) { handleSaveResp(res, "system", loadParentControl); });
   }
-
   function saveTimeSchedule() {
     apiPost("time", $("btn-save-time"), "goform/setSysTools", {
       module1: "sysTime", sysTimeZone: $("tz-sel").value,
       module2: "softWare", autoMaintenanceEn: $("sched-reboot").checked ? "true" : "false"
     }, function (res) { handleSaveResp(res, "system", loadSystem); });
   }
-
   function validatePasswordMatch() {
     var nw = $("sys-new-pwd").value;
     var cf = $("sys-cfm-pwd").value;
@@ -1700,7 +1628,6 @@
     var ok2 = setFieldErr("sys-cfm-pwd", cf && nw !== cf ? "Passwords do not match." : "");
     return ok1 && ok2;
   }
-
   function savePassword() {
     var nw = $("sys-new-pwd").value, cf = $("sys-cfm-pwd").value;
     var ok = true;
@@ -1710,7 +1637,6 @@
     if (nw !== cf) ok = setFieldErr("sys-cfm-pwd", "Passwords do not match.") && ok;
     else setFieldErr("sys-cfm-pwd", "");
     if (!ok) return;
-
     var payload = { module1: "loginAuth", newPwd: MinCrypto.encodeBase64Utf8(nw) };
     if (state.hasPwd) payload.oldPwd = MinCrypto.encodeBase64Utf8($("sys-old-pwd").value);
     apiPost("pwd", $("btn-save-pwd"), "goform/setSysTools", payload, function (res) {
@@ -1718,7 +1644,6 @@
       handleSaveResp(res, "system", loadSystem);
     });
   }
-
   function loadSyslog() {
     var btn = $("btn-load-log");
     setBusy(btn, true);
@@ -1732,7 +1657,6 @@
       $("syslog-out").textContent = "Unable to read syslog.";
     });
   }
-
   function startUpgradeCountdown(seconds) {
     var bar = $("fw-prog-bar");
     var txt = $("fw-prog-txt");
@@ -1749,7 +1673,6 @@
       }
     }, 1000);
   }
-
   function doUpgrade() {
     var f = $("fw-file").files && $("fw-file").files[0];
     if (!f) return toast("Choose a .bin firmware file first.", "err");
@@ -1790,7 +1713,6 @@
       }
     });
   }
-
   function doRestoreCfg() {
     var f = $("cfg-file").files && $("cfg-file").files[0];
     if (!f) return toast("Choose a RouterCfm.cfg backup file first.", "err");
@@ -1815,7 +1737,6 @@
       }
     });
   }
-
   function submitInlineLogin(ev) {
     ev.preventDefault();
     var raw = $("login-pass").value;
@@ -1837,21 +1758,19 @@
     document.body.appendChild(form);
     form.submit();
   }
-
   function doLogout(btn) {
     apiPost("logout", btn, "goform/loginOut", { action: "loginout" }, function () {
       location.href = "./login.html";
     });
   }
-
   /* ---- Bootstrap ---- */
   function init() {
     showStatusSkeletons();
-
+    renderHub();
+    $("hub-search").oninput = renderHub;
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     }
-
     for (var i = 0; i < TABS.length; i++) {
       (function (idx, name) {
         var btn = $("t-" + name);
@@ -1876,7 +1795,6 @@
         };
       })(i, TABS[i]);
     }
-
     var panelForms = {
       devices: ["f-qos", "f-static"],
       wan: ["f-wan", "f-portfwd", "f-nat", "f-ddns"],
@@ -1897,7 +1815,6 @@
         }
       })(pKey, panelForms[pKey]);
     }
-
     var eyes = document.querySelectorAll("[data-eye]");
     for (var e = 0; e < eyes.length; e++) {
       eyes[e].onclick = function () {
@@ -1909,7 +1826,6 @@
         this.setAttribute("aria-pressed", show ? "true" : "false");
       };
     }
-
     $("chk-auto-refresh").onchange = function () {
       state.autoRefresh = this.checked;
       if (state.autoRefresh) startPolling();
@@ -1919,7 +1835,6 @@
       if (document.hidden) stopPolling();
       else startPolling();
     });
-
     $("modal-cancel").onclick = closeModal;
     $("modal-ok").onclick = function () {
       var cb = state.modalOnOk;
@@ -1929,7 +1844,6 @@
     document.addEventListener("keydown", function (ev) {
       if ((ev.key === "Escape" || ev.keyCode === 27) && !$("modal-confirm").hidden) closeModal();
     });
-
     $("f-inline-login").onsubmit = submitInlineLogin;
     $("f-qos").onsubmit = function (ev) { ev.preventDefault(); submitQosList(null, true, $("btn-save-qos")); };
     $("f-static").onsubmit = function (ev) { ev.preventDefault(); saveStaticReservations(); };
@@ -1945,10 +1859,8 @@
     $("f-time").onsubmit = function (ev) { ev.preventDefault(); saveTimeSchedule(); };
     $("f-pwd").onsubmit = function (ev) { ev.preventDefault(); savePassword(); };
     $("f-fw-upg").onsubmit = function (ev) { ev.preventDefault(); };
-
     $("sys-new-pwd").oninput = validatePasswordMatch;
     $("sys-cfm-pwd").oninput = validatePasswordMatch;
-
     $("dev-search").oninput = renderDevicesTable;
     var sortBtns = document.querySelectorAll(".sort-btn");
     for (var s = 0; s < sortBtns.length; s++) {
@@ -1965,7 +1877,6 @@
     $("btn-add-static").onclick = addStaticEntry;
     $("btn-switch-wisp").onclick = function () { quickSwitchToWisp($("btn-switch-wisp")); };
     $("btn-stealth-wisp").onclick = function () { quickSwitchToWisp($("btn-stealth-wisp")); };
-
     $("wan-type").onchange = toggleWanFields;
     $("wan-mac-mode").onchange = toggleMacField;
     $("pf-tpl").onchange = function () {
@@ -1984,19 +1895,18 @@
     $("btn-mf-import").onclick = importOnlineToWhitelist;
     $("pc-url-mode").onchange = renderDomainFilterTable;
     $("btn-add-url").onclick = addDomainEntry;
-
     $("wf-sec").onchange = syncWifiPasswordRules;
     $("wsch-en").onchange = function () { setHidden($("wsch-fields"), !this.checked); };
     $("gv-en").onchange = function () { setHidden($("gv-fields"), !this.checked); };
     $("rl-mode").onchange = function () { setHidden($("rl-up"), this.value === "disabled" || this.value === "ap"); };
     $("rl-scan-btn").onclick = scanUpstream;
     $("btn-wps-pbc").onclick = function () {
-      apiPost("wps", $("btn-wps-pbc"), "goform/setWifiWps", { action: "pbc" }, function () {
-        toast("WPS pairing window open for 2 minutes.", "ok");
+      apiPost("wps", $("btn-wps-pbc"), "goform/setWifiWps", { action: "pbc" }, function (res) {
+        if (String(res.errCode) === "0") toast("WPS pairing window open for 2 minutes.", "ok");
+        else handleSaveResp(res, null);
       });
     };
-
-    $("btn-go-pwd").onclick = function () { requestTabSwitch("system"); $("sys-new-pwd").focus(); };
+    $("btn-go-pwd").onclick = function () { gotoFeature("system", "f-pwd", "sys-new-pwd"); };
     $("btn-load-log").onclick = loadSyslog;
     $("btn-upg").onclick = doUpgrade;
     $("btn-restore-cfg").onclick = doRestoreCfg;
@@ -2035,7 +1945,6 @@
     };
     $("btn-logout").onclick = function () { doLogout($("btn-logout")); };
     $("btn-logout-mob").onclick = function () { doLogout($("btn-logout-mob")); };
-
     apiGet("goform/getHomePageInfo?random=" + Math.random() + "&modules=" + encodeURIComponent("loginAuth,wifiRelay"), function (d) {
       state.hasPwd = !!(d.loginAuth && d.loginAuth.hasLoginPwd === "true");
       setHidden($("btn-logout"), !state.hasPwd);
@@ -2048,6 +1957,5 @@
       activateTab("status");
     });
   }
-
   document.addEventListener("DOMContentLoaded", init);
 })();

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="shortcut icon" href="./favicon.ico">
-<link rel="stylesheet" href="./style.css?v=120">
+<link rel="stylesheet" href="./style.css?v=130">
 </head>
 <body class="login-page">
 <main class="login-center">
@@ -25,10 +25,9 @@
       </span>
       <div>
         <h1 class="login-title">CustomWiFi</h1>
-        <p class="login-sub">Tenda F6 Minimal OS &middot; v1.2.0</p>
+        <p class="login-sub">Tenda F6 Minimal OS &middot; v1.3.0</p>
       </div>
     </div>
-
     <form id="f-login" method="post" action="/login/Auth" novalidate>
       <label for="pwd-in" class="field-lbl">Administrator Password</label>
       <div class="pwd-wrap w-full mb-sm">
@@ -38,14 +37,13 @@
       <p id="err" class="err mb-sm" role="alert"></p>
       <button id="btn-go" type="submit" class="btn w-full">Sign In to Console</button>
     </form>
-
     <div class="login-foot">
       <span>Local Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
       <span>Created by Ruhul Amin Bokshi</span>
     </div>
   </div>
 </main>
-<script src="./crypto.js?v=120"></script>
+<script src="./crypto.js?v=130"></script>
 <script>
 (function () {
   var salt = null;
@@ -54,14 +52,12 @@
   var pwdIn = document.getElementById("pwd-in");
   var eye = document.getElementById("btn-eye");
   var btnGo = document.getElementById("btn-go");
-
   eye.onclick = function () {
     var show = pwdIn.type === "password";
     pwdIn.type = show ? "text" : "password";
     eye.textContent = show ? "Hide" : "Show";
     eye.setAttribute("aria-pressed", show ? "true" : "false");
   };
-
   var q = (location.search || "").replace(/^\?/, "");
   if (q === "1") errEl.textContent = "Incorrect administrator password.";
   else if (q === "2" || q === "3") errEl.textContent = "Maximum 4 concurrent admin sessions reached.";
@@ -69,7 +65,6 @@
     var left = parseInt(q, 10) - 10;
     errEl.textContent = left > 0 ? ("Incorrect password (" + left + " attempt(s) remaining).") : "Locked for 3 minutes after 5 failed attempts.";
   }
-
   function fetchSalt(cb) {
     var xhr = new XMLHttpRequest();
     xhr.open("GET", "goform/getstok?random=" + Math.random(), true);
@@ -90,7 +85,6 @@
     xhr.send(null);
   }
   fetchSalt();
-
   function doLogin() {
     var raw = pwdIn.value;
     if (!raw) { errEl.textContent = "Please enter your password."; return; }
@@ -120,7 +114,6 @@
       finish();
     }
   }
-
   document.getElementById("f-login").addEventListener("submit", function (ev) {
     ev.preventDefault();
     doLogin();

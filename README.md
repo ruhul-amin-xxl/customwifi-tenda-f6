@@ -5,6 +5,10 @@
 
 ---
 
+## What's new in v1.3.0
+
+- **Feature Hub on Overview:** searchable tiles for every router setting — WAN PPPoE/Static/DHCP, Wi-Fi/Guest/WPS/schedule/power, LAN/DHCP/DNS, static leases, clients + QoS, port forwarding/DMZ/UPnP/DDNS, MAC filter + ping block, parental/domain/time controls, admin password, time zone/clock, syslog, config backup/restore, firmware upgrade, reboot, and factory reset. Each tile jumps to the exact card. Ping test and NTP server settings are labelled unavailable (no firmware endpoint) instead of faked. See [CHANGELOG.md](CHANGELOG.md).
+
 ## What's new in v1.1.0
 
 - **Fixed LAN / DHCP / DNS save** (`Operation failed (code )`): LAN settings now save via `goform/setSysTools` (matching how they are read) with an automatic `goform/setNAT` fallback on an empty/unconfirmed reply. Public DNS servers such as `94.140.14.14` / `94.140.15.15` can now be set for the whole home network.
