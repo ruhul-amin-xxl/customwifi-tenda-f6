@@ -103,7 +103,7 @@ jobs:
           echo "package out:"
           find "$SRC/out" -maxdepth 1 -type f -printf '%f %s bytes\n' 2>/dev/null || true
           sha256sum "$SRC"/out/*.bin 2>/dev/null || true
-          rsync -a --delete --dry-run --itemize-changes --exclude=.github/workflows/ --exclude=customwifi-tenda-f6-v1.5.0.zip "$SRC"/ ./ > /tmp/dry.txt
+          rsync -a --delete --dry-run --itemize-changes --exclude=.git/ --exclude=.github/workflows/ --exclude=customwifi-tenda-f6-v1.5.0.zip "$SRC"/ ./ > /tmp/dry.txt
           cat /tmp/dry.txt
           DEL=$(grep -c '^\*deleting' /tmp/dry.txt || true)
           echo "planned deletions: $DEL"
@@ -111,7 +111,7 @@ jobs:
             echo "too many deletions; refusing partial package"
             exit 1
           fi
-          rsync -a --delete --exclude=.github/workflows/ --exclude=customwifi-tenda-f6-v1.5.0.zip "$SRC"/ ./
+          rsync -a --delete --exclude=.git/ --exclude=.github/workflows/ --exclude=customwifi-tenda-f6-v1.5.0.zip "$SRC"/ ./
           shopt -s nullglob
           for f in "$SRC"/.github/workflows/*; do
             b=$(basename "$f")
@@ -121,7 +121,7 @@ jobs:
               echo "staged pending workflow $b"
             fi
           done
-          rm -f customwifi-tenda-f6-v1.5.0.zip
+          rm -f customwifi-tenda-f6-v1.5.0.zip mobile-app/local.properties
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
