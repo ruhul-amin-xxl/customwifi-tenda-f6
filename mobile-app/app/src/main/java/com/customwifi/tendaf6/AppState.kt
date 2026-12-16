@@ -173,6 +173,33 @@ class AppState(context: Context) {
         return code
     }
 
+    val bridgeExposed: Boolean get() = relayMode == "client+ap" || relayMode == "ap"
+
+    /** One-tap fix for bridge exposure: WISP (wireless) or Standard WAN Router (wired AP). */
+    suspend fun enablePrivateMode(): String {
+        if (relayMode == "ap") {
+            val code = post("goform/setWifiRelay", linkedMapOf(
+                "module1" to "wifiRelay", "wifiRelayType" to "disabled"))
+            check(code)
+            return "Private Router Mode applying — cable must be in the F6 WAN port. Router restarting; reconnect to its Wi-Fi."
+        }
+        val relay = io { api.getJson("goform/getWifiRelay", "wifiEn,wifiRelay") }
+        val wr = relay.obj("wifiRelay")
+        val ssid = wr.str("wifiRelaySSID")
+        if (ssid.isBlank()) throw IllegalStateException("Select your main router Wi-Fi first (Wi-Fi tab).")
+        val code = post("goform/setWifiRelay", linkedMapOf(
+            "module1" to "wifiRelay",
+            "wifiRelayType" to "wisp",
+            "wifiRelaySSID" to ssid,
+            "wifiRelayMAC" to wr.str("wifiRelayMAC"),
+            "wifiRelaySecurityMode" to wr.str("wifiRelaySecurityMode").ifBlank { "none" }.lowercase(),
+            "wifiRelayChannel" to wr.str("wifiRelayChannel").ifBlank { "1" },
+            "wifiRelayPwd" to wr.str("wifiRelayPwd")
+        ))
+        check(code)
+        return "Private WISP applying — main router will see only \"router\". Router restarting; reconnect to its Wi-Fi."
+    }
+
     fun check(code: String): String {
         if (!RouterApi.isSuccess(code)) throw IllegalStateException(RouterApi.errMessage(code))
         return RouterApi.errMessage(code)

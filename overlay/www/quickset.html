@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="shortcut icon" href="./favicon.ico">
-<link rel="stylesheet" href="./style.css?v=140">
+<link rel="stylesheet" href="./style.css?v=150">
 </head>
 <body class="login-page">
 <main class="wrap">
@@ -30,8 +30,8 @@
 <select id="wz-mode">
 <option value="disabled">Standard WAN Router (Ethernet WAN Cable — Main Router Sees Only "router")</option>
 <option value="wisp">Private Wireless Router / WISP (Wi-Fi Uplink — Main Router Sees Only "router")</option>
-<option value="client+ap">Universal Repeater (Transparent Wi-Fi Bridge)</option>
-<option value="ap">Access Point (Transparent Wired Bridge)</option>
+<option value="client+ap">Universal Repeater (Bridge — Main Router Sees All Devices)</option>
+<option value="ap">Access Point (Bridge — Main Router Sees All Devices)</option>
 </select>
 </div>
 </div>
@@ -108,7 +108,7 @@
 <span>Created by Ruhul Amin Bokshi</span>
 </footer>
 </main>
-<script src="./crypto.js?v=140"></script>
+<script src="./crypto.js?v=150"></script>
 <script>
 (function () {
 function $(id) { return document.getElementById(id); }

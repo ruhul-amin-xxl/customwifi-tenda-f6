@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.5.0 — 2026-12-16
+- **Standard router layout:** navy full-height sidebar (Status / Internet / Wireless / LAN / DHCP Server / Connected Devices / Port Forwarding / Parental Controls / Security / System Tools), flat cards, blue accent `#0091da`, night mode kept, bridge-exposure warning + Hide Devices on dashboard, 15-minute session keep-alive kept. All features/endpoints unchanged.
+- **App v2.1.0 (versionCode 210):** Standard default palette, Night palette matched to web, Network Map / Real-Time Traffic / Connected Devices dashboard labels, 10 themes kept, native Compose (no WebView).
+- Firmware: `out/tenda-f6-minimal-os-v1.5.0.bin` (770,048 B, SHA-256 9681470a91daad67df7f056b85d71cf5245049448d425af5f067a8a12eb7b454); TFTP image `out/tenda-f6-minimal-os-v1.5.0-tftp-cs6c.bin`. Size report: `out/SIZE_REPORT-v1.5.0.md`.
+
+## v1.4.1 — 2026-12-16
+- Bridge-exposure warning + Hide Devices fix now shown in both bridge modes (`client+ap` and wired `ap`); app dashboard exposed-devices card.
+
 ## v1.4.0 — 2026-12-16
 - **Real native Android app (app v2.0.0, versionCode 200):** replaced the WebView wrapper with a from-scratch Kotlin + Jetpack Compose (Material 3) app — no WebView, no browser shell. Native animated screens: Login (router address default `192.168.1.1`, auto-find on Wi-Fi), Dashboard (live status, stat tiles, live traffic graph, WAN info), Devices (search, rename, per-device QoS speed limits, block/unblock), Wi-Fi (SSID/security/password/hide/AP isolation, mode/channel/bandwidth/power, guest network, WPS pairing, radio schedule, operating-mode status), Network (WAN DHCP/PPPoE/Static + MAC clone, port forwarding, DMZ/UPnP, DDNS), System (LAN/DHCP/DNS with the v1.1.0 `setSysTools` + `setNAT` fallback, admin password, config backup/restore, firmware `.bin` flashing from the phone, syslog, reboot, factory reset, sign out).
 - **Native router client:** stock login flow implemented natively (`goform/getstok` salt → `md5(base64(password)+salt)` → AES-128-CBC `__enc` POST to `/login/Auth`, session cookie jar), normal goform POSTs use the static-key AES `__enc` transport exactly like the web console; honest errCode/HTTP error messages, session-expiry routing back to login.

@@ -10,17 +10,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
-<title>CustomWiFi — Tenda F6 Minimal OS</title>
+<title>CustomWiFi — Tenda F6 · N300</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="shortcut icon" href="./favicon.ico">
-<link rel="stylesheet" href="./style.css?v=140">
+<link rel="stylesheet" href="./style.css?v=150">
 </head>
 <body>
 <noscript>
 <div class="noscript-box" role="alert">
-JavaScript is required to manage Tenda F6 Minimal OS router settings.
+JavaScript is required to manage Tenda F6 · N300 router settings.
 </div>
 </noscript>
 <div class="topbar-mobile">
@@ -30,7 +30,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/>
 </svg>
 </span>
-<span>CustomWiFi <span class="ver">v1.4.0</span></span>
+<span>CustomWiFi <span class="ver">v1.5.0</span></span>
 </div>
 <div class="inline">
 <span id="hdr-mode-mob" class="pill">Connecting</span>
@@ -48,7 +48,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/>
 </svg>
 </span>
-<span>CustomWiFi<small>Tenda F6 Minimal OS</small><span class="ver">v1.4.0</span></span>
+<span>CustomWiFi<small>Tenda F6 · N300</small><span class="ver">v1.5.0</span></span>
 </h1>
 <div class="side-status-box">
 <div class="side-status-lbl">Active Mode</div>
@@ -59,23 +59,28 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <nav role="tablist" aria-label="Router Console Navigation">
 <button id="t-status" type="button" role="tab" aria-selected="true" aria-controls="p-status" tabindex="0" class="active">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-<span>Overview</span>
-</button>
-<button id="t-devices" type="button" role="tab" aria-selected="false" aria-controls="p-devices" tabindex="-1">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M6 18h5M8.5 14v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg>
-<span>Devices &amp; Speed</span>
+<span>Status</span>
 </button>
 <button id="t-wan" type="button" role="tab" aria-selected="false" aria-controls="p-wan" tabindex="-1">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-<span>Internet &amp; NAT</span>
+<span>Internet</span>
 </button>
 <button id="t-wifi" type="button" role="tab" aria-selected="false" aria-controls="p-wifi" tabindex="-1">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
-<span>Wi-Fi &amp; Mode</span>
+<span>Wireless</span>
 </button>
+<button type="button" class="nav-goto" data-tab="system" data-anchor="f-lan"><span>LAN</span></button>
+<button type="button" class="nav-goto" data-tab="system" data-anchor="f-lan"><span>DHCP Server</span></button>
+<button id="t-devices" type="button" role="tab" aria-selected="false" aria-controls="p-devices" tabindex="-1">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M6 18h5M8.5 14v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg>
+<span>Connected Devices</span>
+</button>
+<button type="button" class="nav-goto" data-tab="wan" data-anchor="f-portfwd"><span>Port Forwarding</span></button>
+<button type="button" class="nav-goto" data-tab="system" data-anchor="f-parent"><span>Parental Controls</span></button>
+<button type="button" class="nav-goto" data-tab="system" data-anchor="f-fw"><span>Security</span></button>
 <button id="t-system" type="button" role="tab" aria-selected="false" aria-controls="p-system" tabindex="-1">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-<span>LAN &amp; System</span>
+<span>System Tools</span>
 </button>
 </nav>
 </div>
@@ -114,10 +119,10 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 </div>
 <div id="stealth-promo-bar" class="stealth-bar hide" hidden aria-hidden="true" role="region" aria-label="Private Router Mode">
 <div class="info-copy">
-<strong>Transparent Bridge Mode Active — Main Router Sees All Connected Devices</strong>
-<div class="muted">Switch to <strong>Private Router Mode (WISP)</strong> in one click: your main router will only show <strong>one single device named "router"</strong>, while all phones &amp; PCs stay private with wired Ethernet tracking and per-device speed limits.</div>
+<strong>Bridge mode: main router can see all your devices</strong>
+<div class="muted">Switch to <strong>Private Router Mode</strong> in one click: your main router will only show <strong>one single device named "router"</strong>, while all phones &amp; PCs stay private with wired Ethernet tracking and per-device speed limits.</div>
 </div>
-<button id="btn-stealth-wisp" type="button" class="btn">Hide Devices as "router" (Enable WISP)</button>
+<button id="btn-stealth-wisp" type="button" class="btn">Hide Devices</button>
 </div>
 <div id="stealth-active-bar" class="stealth-ok-bar hide" hidden aria-hidden="true">
 <div>
@@ -134,8 +139,8 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <section id="p-status" role="tabpanel" aria-labelledby="t-status">
 <div class="page-head">
 <div>
-<h2 id="h-status">Network Overview</h2>
-<p>Live status plus the Feature Hub — every router setting in one place</p>
+<h2 id="h-status">Network Status</h2>
+<p>Internet, Wi-Fi, connected devices and traffic at a glance</p>
 </div>
 </div>
 <div class="card hero">
@@ -184,7 +189,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 </div>
 <div id="feature-hub" class="card">
 <div class="toolbar">
-<h3>Feature Hub — All Router Settings</h3>
+<h3>All Settings</h3>
 <input id="hub-search" type="text" class="search-in" placeholder="Search settings… PPPoE, guest, DNS" aria-label="Search router features" autocapitalize="none" autocorrect="off" spellcheck="false">
 </div>
 <div id="hub-grid" class="hub-grid"></div>
@@ -195,7 +200,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <section id="p-devices" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-devices">
 <div class="page-head">
 <div>
-<h2 id="h-devices">Devices &amp; Bandwidth Control</h2>
+<h2 id="h-devices">Connected Devices</h2>
 <p>Rename clients, cap download/upload speeds in Mbps, reserve static IPs, or block access</p>
 </div>
 <div class="inline">
@@ -206,7 +211,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <div id="dev-bridge-banner" class="info-bar hide" hidden aria-hidden="true">
 <div class="info-copy">
 <strong>Bridge Mode Limitation</strong>
-<div class="muted">In Universal Repeater / AP mode, traffic bypasses NAT so wired Ethernet devices and speed limits are inactive, and your main router sees every client name. Enable <strong>Private Router Mode (WISP)</strong> to hide all clients behind <strong>"router"</strong> and unlock speed limits.</div>
+<div class="muted">In Universal Repeater / AP mode, traffic bypasses NAT so wired Ethernet devices and speed limits are inactive, and your main router sees every client name. Enable <strong>Private Router Mode</strong> (WISP for wireless uplink, Standard WAN Router for a cable in the WAN port) to hide all clients behind <strong>"router"</strong> and unlock speed limits.</div>
 </div>
 <button id="btn-switch-wisp" type="button" class="btn sm">Enable Private WISP Mode</button>
 </div>
@@ -312,7 +317,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <section id="p-wan" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-wan">
 <div class="page-head">
 <div>
-<h2 id="h-wan">WAN, Port Forwarding &amp; NAT</h2>
+<h2 id="h-wan">Internet</h2>
 <p>Upstream Internet connection (identifies to upstream DHCP strictly as "router")</p>
 </div>
 </div>
@@ -550,7 +555,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <section id="p-wifi" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-wifi">
 <div class="page-head">
 <div>
-<h2 id="h-wifi">Wireless &amp; Operating Mode</h2>
+<h2 id="h-wifi">Wireless Settings</h2>
 <p>Configure your private 2.4 GHz N300 network, Guest SSID, and WISP / Router uplink</p>
 </div>
 </div>
@@ -781,7 +786,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 <section id="p-system" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-system">
 <div class="page-head">
 <div>
-<h2 id="h-system">System, Private LAN &amp; Security</h2>
+<h2 id="h-system">System Tools</h2>
 <p>Private subnet DHCP, administrator password, firewall, parental schedules, syslog, and firmware</p>
 </div>
 </div>
@@ -1076,7 +1081,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 </section>
 </div>
 <footer>
-<span>Tenda F6 Minimal OS &middot; Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
+<span>Tenda F6 · N300 &middot; Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
 <span>Created by Ruhul Amin Bokshi</span>
 </footer>
 </main>
@@ -1096,7 +1101,7 @@ JavaScript is required to manage Tenda F6 Minimal OS router settings.
 </div>
 </div>
 <div id="toast" class="toast hide" hidden aria-hidden="true" role="status" aria-live="polite" aria-atomic="true"></div>
-<script src="./crypto.js?v=140" defer></script>
-<script src="./app.js?v=140" defer></script>
+<script src="./crypto.js?v=150" defer></script>
+<script src="./app.js?v=150" defer></script>
 </body>
 </html>

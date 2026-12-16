@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.4.0 feature-complete UI tests: Feature Hub, control wiring, endpoints.
+"""v1.5.0 feature-complete UI tests: Feature Hub, control wiring, endpoints.
 
 Static checks only: every listed control must exist in index.html, every
 endpoint must be referenced by app.js/index.html, and every hub tile must
@@ -32,7 +32,7 @@ class TestFeatureHub(unittest.TestCase):
     def test_hub_shell_present(self):
         for el in ("feature-hub", "hub-search", "hub-grid", "hub-empty"):
             self.assertIn(el, self.ids)
-        self.assertIn("Feature Hub", self.index)
+        self.assertIn("All Settings", self.index)
         self.assertIn("renderHub", self.app)
         self.assertIn("gotoFeature", self.app)
         self.assertIn('$("hub-search").oninput = renderHub', self.app)
@@ -64,8 +64,9 @@ class TestFeatureHub(unittest.TestCase):
             self.assertIn(needle, joined)
 
     def test_clearer_nav_labels(self):
-        for label in ("Overview", "Devices &amp; Speed", "Internet &amp; NAT",
-                      "Wi-Fi &amp; Mode", "LAN &amp; System"):
+        for label in ("Status", "Internet", "Wireless", "LAN", "DHCP Server",
+                      "Connected Devices", "Port Forwarding", "Parental Controls",
+                      "Security", "System Tools"):
             self.assertIn(label, self.index)
 
 
@@ -162,13 +163,13 @@ class TestControlsWired(unittest.TestCase):
 class TestVersionAndSize(unittest.TestCase):
     def test_version_bumped_everywhere(self):
         for name in ("index.html", "login.html"):
-            self.assertIn("v1.4.0", read(name), name)
+            self.assertIn("v1.5.0", read(name), name)
         for name in ("index.html", "login.html", "quickset.html"):
             txt = read(name)
-            self.assertIn("?v=140", txt, name)
+            self.assertIn("?v=150", txt, name)
             self.assertNotIn("?v=130", txt, name)
             self.assertNotIn("v1.3.0", txt, name)
-        self.assertIn("tenda-f6-shell-v140", read("sw.js"))
+        self.assertIn("tenda-f6-shell-v150", read("sw.js"))
 
     def test_overlay_fits_v120_base_romfs_capacity(self):
         base = ROOT / "out" / "tenda-f6-minimal-os-v1.2.0.bin"
@@ -214,5 +215,28 @@ class TestNightModeAndTealTheme(unittest.TestCase):
     def test_dark_theme_css_and_teal_palette(self):
         css = read("style.css")
         self.assertIn("[data-theme=dark]", css)
-        self.assertIn("#0097a7", css)  # teal primary (Archer-style arrangement)
+        self.assertIn("#0091da", css)  # standard-router blue primary
+        self.assertIn("#172636", css)  # navy sidebar
+        self.assertIn("nav-goto", read("index.html"))
         self.assertNotIn("#e4002b", css)  # old crimson primary gone
+
+
+class TestBridgeExposureWarning(unittest.TestCase):
+    """Bridge/AP mode exposes clients to main router: warning + fix must show for both."""
+    @classmethod
+    def setUpClass(cls):
+        cls.index = read("index.html")
+        cls.app = read("app.js")
+        cls.quick = read("quickset.html")
+
+    def test_promo_shows_for_both_bridge_modes(self):
+        self.assertIn('setHidden($("stealth-promo-bar"), !isBridge)', self.app)
+        self.assertIn('setHidden($("btn-switch-wisp"), !isBridge)', self.app)
+        self.assertNotIn('relayMode !== "client+ap"', self.app)
+
+    def test_wired_ap_fix_is_standard_wan_router(self):
+        self.assertIn('wifiRelayType: "disabled"', self.app)
+        self.assertIn("WAN port", self.app)
+
+    def test_quickset_labels_exposure(self):
+        self.assertIn("Main Router Sees All Devices", self.quick)

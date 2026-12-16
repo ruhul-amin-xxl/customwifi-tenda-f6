@@ -128,7 +128,7 @@ fun DashboardScreen(state: AppState) {
             LoadingCard("Loading router status…")
         } else {
             RiseIn(40) {
-                SectionCard("Network map", Icons.Filled.Router, d.mode) {
+                SectionCard("Network Map", Icons.Filled.Router, d.mode) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -142,15 +142,33 @@ fun DashboardScreen(state: AppState) {
                     }
                 }
             }
+            if (state.bridgeExposed) {
+                RiseIn(50) {
+                    SectionCard("Devices exposed to main router", Icons.Filled.Block, "Bridge mode") {
+                        Text(
+                            "Your main router can see every client name, IP and MAC because the F6 is in " +
+                                "transparent bridge mode. Switch to Private Router Mode so it only sees one device named \"router\"." +
+                                if (state.relayMode == "ap") " Move the cable into the F6 WAN port first." else "",
+                            color = Muted
+                        )
+                        Button(
+                            enabled = !state.busy,
+                            onClick = { scope.launch { state.run { state.enablePrivateMode() } } },
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            shape = RoundedCornerShape(10.dp)
+                        ) { Text("Hide Devices") }
+                    }
+                }
+            }
             RiseIn(60) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatTile("Devices online", d.clients, Icons.Filled.Devices, Modifier.weight(1f))
+                    StatTile("Connected Devices", d.clients, Icons.Filled.Devices, Modifier.weight(1f))
                     StatTile("Download", d.downSpeed, Icons.Filled.Download, Modifier.weight(1f))
                     StatTile("Upload", d.upSpeed, Icons.Filled.Upload, Modifier.weight(1f))
                 }
             }
             RiseIn(120) {
-                SectionCard("Live traffic", Icons.Filled.Speed, "Download speed, last samples") {
+                SectionCard("Real-Time Traffic", Icons.Filled.Speed, "Download speed, last samples") {
                     if (history.size < 2) {
                         Text("Collecting samples…", color = Muted)
                     } else {
@@ -188,7 +206,7 @@ fun DashboardScreen(state: AppState) {
                 OutlinedButton(
                     onClick = { scope.launch { state.run { state.refreshDashboard(); "Status refreshed." } } },
                     modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(16.dp)
+                    shape = RoundedCornerShape(10.dp)
                 ) { Text("Refresh now") }
             }
         }
@@ -491,7 +509,7 @@ fun WifiScreen(state: AppState) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Start WPS pairing") }
                     SwitchRow("Wi-Fi schedule", "Turn radio off at night", schedOn) { schedOn = it }
                     if (schedOn) {
@@ -996,19 +1014,19 @@ fun SystemScreen(state: AppState, onLogout: () -> Unit) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Download config backup (.cfg)") }
                     OutlinedButton(
                         enabled = !state.busy,
                         onClick = { cfgPicker.launch(arrayOf("*/*")) },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Restore config (.cfg)") }
                     OutlinedButton(
                         enabled = !state.busy,
                         onClick = { fwPicker.launch(arrayOf("*/*")) },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Flash firmware (.bin)") }
                 }
             }
@@ -1037,7 +1055,7 @@ fun SystemScreen(state: AppState, onLogout: () -> Unit) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Load system log") }
                 }
             }
@@ -1048,14 +1066,14 @@ fun SystemScreen(state: AppState, onLogout: () -> Unit) {
                         enabled = !state.busy,
                         onClick = { confirm = "reboot" },
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Reboot router") }
                     Button(
                         enabled = !state.busy,
                         onClick = { confirm = "reset" },
                         colors = ButtonDefaults.buttonColors(containerColor = BrandRed),
                         modifier = Modifier.fillMaxWidth().height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(10.dp)
                     ) { Text("Factory reset") }
                     TextButton(
                         enabled = !state.busy,

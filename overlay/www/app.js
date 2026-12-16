@@ -221,7 +221,8 @@
     if ($("hdr-mode")) $("hdr-mode").textContent = txt;
     if ($("hdr-mode-mob")) $("hdr-mode-mob").textContent = txt;
     var isBridge = state.relayMode === "client+ap" || state.relayMode === "ap";
-    setHidden($("stealth-promo-bar"), state.relayMode !== "client+ap");
+    setHidden($("stealth-promo-bar"), !isBridge);
+    if ($("btn-stealth-wisp")) $("btn-stealth-wisp").textContent = state.relayMode === "ap" ? "Hide Devices as \"router\" (Standard WAN Router)" : "Hide Devices as \"router\" (Enable WISP)";
     setHidden($("stealth-active-bar"), isBridge);
     setHidden($("t-wan"), isBridge);
   }
@@ -468,6 +469,9 @@
     };
     if (state.tab === tab) go(); else requestTabSwitch(tab, go);
   }
+  document.querySelectorAll(".nav-goto").forEach(function (b) {
+    b.onclick = function () { gotoFeature(b.dataset.tab, b.dataset.anchor); };
+  });
   function renderHub() {
     var q = ($("hub-search").value || "").toLowerCase(), grid = $("hub-grid"), shown = 0;
     clearEl(grid);
@@ -630,7 +634,8 @@
     var isBridge = state.relayMode === "client+ap" || state.relayMode === "ap";
     var query = ($("dev-search").value || "").toLowerCase().trim();
     setHidden($("dev-bridge-banner"), !isBridge);
-    setHidden($("btn-switch-wisp"), state.relayMode !== "client+ap");
+    setHidden($("btn-switch-wisp"), !isBridge);
+    $("btn-switch-wisp").textContent = state.relayMode === "ap" ? "Enable Private Router Mode" : "Enable Private WISP Mode";
     setHidden($("dev-qos-note"), isBridge);
     setHidden($("th-spd"), isBridge);
     setHidden($("th-dlim"), isBridge);
@@ -889,12 +894,21 @@
     });
   }
   function quickSwitchToWisp(triggerBtn) {
+    var wiredAp = state.relayMode === "ap";
     openModal({
       title: 'Enable Private Router Mode (Appear as "router")?',
-      message: 'Your Tenda F6 will keep its wireless link to your main router and enable private NAT (192.168.2.1 / http://' + LOGIN_DOMAIN + '/). Your main router will ONLY show one single device named "router", all phones & Ethernet PCs will be hidden behind NAT, and per-device speed limits will be active.',
+      message: wiredAp
+        ? 'Access Point mode is a transparent bridge: your main router sees every client name, IP and MAC. Move the cable from the main router into the F6 WAN port, then apply. The F6 will enable private NAT and your main router will ONLY show one device named "router". Router will restart (~35s).'
+        : 'Your Tenda F6 will keep its wireless link to your main router and enable private NAT (192.168.2.1 / http://' + LOGIN_DOMAIN + '/). Your main router will ONLY show one single device named "router", all phones & Ethernet PCs will be hidden behind NAT, and per-device speed limits will be active.',
       okLabel: "Enable & Reboot",
       danger: false,
       onConfirm: function () {
+        if (wiredAp) {
+          apiPost("relay", triggerBtn || $("btn-stealth-wisp"), "goform/setWifiRelay", {
+            module1: "wifiRelay", wifiRelayType: "disabled"
+          }, function (res) { handleSaveResp(res, null, null, "192.168.1.1"); });
+          return;
+        }
         apiGet("goform/getWifiRelay?random=" + Math.random() + "&modules=" + encodeURIComponent("wifiEn,wifiRelay"), function (d) {
           var wr = d.wifiRelay || {};
           if (!wr.wifiRelaySSID) {
@@ -915,7 +929,7 @@
       }
     });
   }
-    function toggleWanFields() {
+  function toggleWanFields() {
     var t = $("wan-type").value;
     setHidden($("wan-pppoe"), t !== "pppoe");
     setHidden($("wan-static"), t !== "static");

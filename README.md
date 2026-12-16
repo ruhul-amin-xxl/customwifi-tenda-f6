@@ -5,10 +5,19 @@
 
 ---
 
+## What's new in v1.5.0
+
+- **Standard router layout (web UI):** full-height navy sidebar with the pages you expect on a normal router — Status, Internet, Wireless, LAN, DHCP Server, Connected Devices, Port Forwarding, Parental Controls, Security, System Tools — flat white cards, blue accent, night mode, and the bridge-mode warning with a one-tap **Hide Devices** button on the dashboard. Every v1.4.x feature kept, still inside the ROMFS budget. Firmware: `out/tenda-f6-minimal-os-v1.5.0.bin`.
+- **App v2.1.0:** standard blue/navy default theme (10 themes kept), Network Map + Real-Time Traffic dashboard cards, Hide Devices card in bridge mode.
+
+| Dashboard | Dashboard (Night) | Wireless |
+|---|---|---|
+| ![Dashboard](docs/screenshots/web-dashboard-light.png) | ![Dashboard night](docs/screenshots/web-dashboard-night.png) | ![Wireless](docs/screenshots/web-wireless.png) |
+
 ## What's new in v1.4.0
 
 - **Archer-style teal design + night mode (firmware web UI v1.4.0):** clean teal/blue arrangement with deep-teal sidebar, network-map overview and device cards (original design, no third-party branding), plus a 🌙 **Night Mode** toggle in the sidebar, mobile top bar and login page — persisted in `localStorage`. All v1.3.0 features/fixes kept, still inside the ROMFS budget. Firmware: `out/tenda-f6-minimal-os-v1.4.0.bin`.
-- **10 app design themes:** Teal (default), Ocean Blue, Crimson, Violet, Forest, Night, Sunset, Rose, Amber and Midnight — pick in the app's System tab, saved on the phone; the whole UI recolors instantly. Dashboard also gains a Tether-style network map (Internet → CustomWiFi → Devices).
+- **10 app design themes:** Standard (default), Ocean Blue, Crimson, Violet, Forest, Night, Sunset, Rose, Amber and Midnight — pick in the app's System tab, saved on the phone; the whole UI recolors instantly. Dashboard also gains a Tether-style network map (Internet → CustomWiFi → Devices).
 - **Real native Android app (no WebView):** the companion app was rebuilt from scratch in Kotlin + Jetpack Compose (Material 3). It no longer wraps the web console — native Dashboard / Devices / Wi-Fi / Network / System screens talk directly to the router's goform APIs (`192.168.1.1` by default, auto-find on Wi-Fi), with the stock salted-MD5 login and AES-128-CBC `__enc` POST transport implemented natively. Live traffic graph, device block/unblock + speed limits, Wi-Fi/guest/WPS/schedule, WAN/port-forwarding/DMZ/UPnP/DDNS, LAN/DHCP/DNS (AdGuard-ready), admin password, config backup/restore, firmware flashing from the phone, syslog, reboot and factory reset — all native, animated, and honest about router errors. See [mobile-app/README.md](mobile-app/README.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ### Native app screenshots

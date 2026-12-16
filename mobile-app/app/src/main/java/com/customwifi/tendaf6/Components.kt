@@ -73,8 +73,8 @@ data class AppPalette(
 )
 
 val AppPalettes = listOf(
-    AppPalette("Teal", Color(0xFF0097A7), Color(0xFF006978), Color(0xFFE0F5F7),
-        Color(0xFFF2F7F8), Color.White, Color(0xFF102A30), Color(0xFF5F7A80)),
+    AppPalette("Standard", Color(0xFF0091DA), Color(0xFF172636), Color(0xFFE3F1FB),
+        Color(0xFFF4F6F8), Color.White, Color(0xFF1F2937), Color(0xFF6B7785)),
     AppPalette("Ocean Blue", Color(0xFF1976D2), Color(0xFF0D47A1), Color(0xFFE3F0FC),
         Color(0xFFF3F7FC), Color.White, Color(0xFF10233A), Color(0xFF5F748C)),
     AppPalette("Crimson", Color(0xFFE31E24), Color(0xFFB30F16), Color(0xFFFFE8E9),
@@ -83,8 +83,8 @@ val AppPalettes = listOf(
         Color(0xFFF6F4FC), Color.White, Color(0xFF211638), Color(0xFF746A8C)),
     AppPalette("Forest", Color(0xFF2E9E5B), Color(0xFF1B6B3A), Color(0xFFE2F4E9),
         Color(0xFFF3F8F4), Color.White, Color(0xFF12291B), Color(0xFF5F7A68)),
-    AppPalette("Night", Color(0xFF26C6DA), Color(0xFF00838F), Color(0xFF17323A),
-        Color(0xFF0B1418), Color(0xFF152329), Color(0xFFE8F4F6), Color(0xFF93AEB5), dark = true),
+    AppPalette("Night", Color(0xFF38A5F5), Color(0xFF0A0F15), Color(0xFF1B2A3A),
+        Color(0xFF0F141B), Color(0xFF18202A), Color(0xFFE2E8F0), Color(0xFF94A3B8), dark = true),
     AppPalette("Sunset", Color(0xFFFF7043), Color(0xFFD84315), Color(0xFFFFE9E0),
         Color(0xFFFCF5F2), Color.White, Color(0xFF331A10), Color(0xFF8C6F5F)),
     AppPalette("Rose", Color(0xFFEC407A), Color(0xFFAD1457), Color(0xFFFCE4EC),
