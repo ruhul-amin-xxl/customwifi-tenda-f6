@@ -69,7 +69,11 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         self.assertEqual(len(built.ecos_bin), len(stock.ecos_bin), "Uncompressed eCos size shifted!")
         # Verify the login domain & upstream 'router' hostname patches and prove EVERY OTHER BYTE outside ROMFS is untouched
         expected_base, domain_off = bmo.patch_login_domain(stock.ecos_bin, bmo.DEFAULT_LOGIN_DOMAIN)
-        expected_base = bmo.patch_upstream_hostname_to_router(expected_base)
+        expected_base = bmo.patch_upstream_hostname_customizable(expected_base)
+        expected_base = bmo.patch_dns_upstream_port_5353(expected_base)
+        blob = bmo.factory_defaults_blob()
+        expected_base = bmo.patch_factory_defaults(
+            expected_base, bmo.ECOS_LOAD_BASE + stock.romfs_data_end - len(blob))
         self.assertEqual(
             built.ecos_bin[domain_off : domain_off + 20],
             b"www.customwifi.com\x00\x00",
@@ -90,7 +94,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
             "/loginerror.html", "/loginsuccess.html",
             "/network-diagnose.html", "/redirect_set_wlsec.asp",
             "/app.js", "/crypto.js", "/style.css", "/favicon.ico",
-            "/manifest.json", "/icon.png", "/icon-512.png", "/sw.js",
+            "/manifest.json", "/icon.png", "/sw.js",
         ]
         for req in required:
             self.assertIn(req, paths, f"Missing required C-redirect/UI file {req}")
@@ -107,9 +111,8 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         manifest = json.loads(paths["/manifest.json"].decode("utf-8"))
         self.assertEqual(manifest["short_name"], "CustomWiFi")
         sizes = {ic["sizes"] for ic in manifest["icons"]}
-        self.assertEqual(sizes, {"192x192", "512x512"})
+        self.assertEqual(sizes, {"192x192"})
         self.assertTrue(paths["/icon.png"].startswith(b"\x89PNG\r\n\x1a\n"))
-        self.assertTrue(paths["/icon-512.png"].startswith(b"\x89PNG\r\n\x1a\n"))
 
     def test_06_no_unsafe_innerhtml_eval_or_inline_styles_in_ui(self):
         for p in OVERLAY.rglob("*"):
@@ -147,7 +150,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
             dump_p.write_bytes(bytes(spi_dump))
             parsed_dump = bmo.parse_input_firmware(dump_p.read_bytes())
             self.assertEqual(parsed_dump.source_kind, "spi_dump")
-            new_ecos, _, _ = bmo.inject_overlay_romfs(parsed_dump, OVERLAY)
+            new_ecos, _, _ = bmo.inject_overlay_romfs(parsed_dump, OVERLAY, dns_upstream_port_5353=True)
             rebuilt, _ = bmo.pack_image(parsed_dump, new_ecos)
             self.assertEqual(rebuilt, OUT_BIN.read_bytes(), "SPI dump build must match RTK0 build byte-for-byte!")
 
@@ -198,7 +201,7 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         try:
             base = f"http://127.0.0.1:{port}"
             html = urllib.request.urlopen(base + "/index.html").read().decode("utf-8")
-            self.assertIn("Tenda F6 Minimal OS", html)
+            self.assertIn("CustomWiFi", html)
             self.assertIn("Created by Ruhul Amin Bokshi", html)
 
             stok = json.loads(urllib.request.urlopen(base + "/goform/getstok").read().decode("utf-8"))
@@ -247,9 +250,11 @@ class TestTendaF6MinimalOS(unittest.TestCase):
         slot_off = built.ecos_bin.find(b"www.customwifi.com\x00\x00")
         self.assertEqual(slot_off, 0x16F55C, "Domain slot must stay at exact address 0x16F55C")
         self.assertEqual(built.ecos_bin[slot_off + 4 : slot_off + 19], b"customwifi.com\x00")
-        # Verify upstream wandhcpc hostname pointer points strictly to 'router\0' (0x8017169c)
-        self.assertEqual(built.ecos_bin[0x00D384:0x00D388], struct.pack(">I", 0x8017169C))
-        self.assertEqual(built.ecos_bin[0x19BD6C:0x19BD70], struct.pack(">I", 0x8017169C))
+        # Client Name: wandhcpc/defaults point at "wan0_hostname" key (0x801695e8),
+        # factory default value is "Unknown" (customizable, not hard-coded "router")
+        self.assertEqual(built.ecos_bin[0x00D384:0x00D388], struct.pack(">I", 0x801695E8))
+        self.assertEqual(built.ecos_bin[0x19BD68:0x19BD6C], struct.pack(">I", 0x801695E8))
+        self.assertIn(b"Unknown\x00", built.ecos_bin)
 
     def test_12_android_mobile_app_xml_and_files_valid(self):
         app_root = ROOT / "mobile-app"

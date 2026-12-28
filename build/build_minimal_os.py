@@ -504,16 +504,26 @@ def patch_login_domain(ecos_bytes: bytes, domain: str) -> Tuple[bytes, int]:
     return bytes(patched), idx
 
 
-def patch_upstream_hostname_to_router(ecos_bytes: bytes) -> bytes:
+def patch_upstream_hostname_customizable(ecos_bytes: bytes) -> bytes:
     """
-    Ensure the upstream DHCP client (wandhcpc, DHCP Option 12 Host Name) always identifies
-    this secondary router to the main router strictly as 'router' (instead of 'Tenda'),
-    even on units whose existing NVRAM still holds wan0_hostname=Tenda.
+    Make the upstream DHCP client name user-customizable (Client Name setting).
 
-    Verified in MIPS16e disassembly of US_F3V3.0re_V12.01.01.63:
-      - Exact NUL-bounded 'router\\0' string in .rodata @ file 0x17129c (VA 0x8017169c)
-      - router_defaults['wan0_hostname'] entries @ 0x19bd68 & 0x284ecc
-      - wandhcpc hostname loader @ 0x00cfb0..0x00cfc5 + literal pool word @ 0x00d384
+    Stock wandhcpc reads NVRAM wan0_hostname for DHCP Option 12. Earlier
+    builds hard-patched the loader to always send 'router'; that made the
+    name impossible to change from the UI. Now:
+      - the wandhcpc loader is left stock (or reverted if the input image
+        already carries the old 'router' hard-patch), so it sends whatever
+        wan0_hostname holds;
+      - factory default wan0_hostname = "Unknown" via FACTORY_DEFAULT_VALUES
+        / FACTORY_DEFAULT_ENTRIES (patch_factory_defaults), so a fresh or
+        factory-reset unit shows upstream as "Unknown" until the user sets
+        a custom Client Name in Internet settings.
+    Existing NVRAM (e.g. wan0_hostname=Tenda) is NOT overwritten by flashing;
+    saving Client Name in the UI (or a factory reset) updates it.
+
+    Verified layout (US_F3V3.0re_V12.01.01.63): 'router\\0' @ 0x17129c,
+    router_defaults['wan0_hostname'] entries @ 0x19bd68 & 0x284ecc,
+    wandhcpc loader @ 0x00cfb0..0x00cfc5 + literal pool @ 0x00d384.
     """
     router_str_off = 0x17129C
     if ecos_bytes[router_str_off - 1 : router_str_off + 7] != b"\x00router\x00":
@@ -521,22 +531,153 @@ def patch_upstream_hostname_to_router(ecos_bytes: bytes) -> bytes:
 
     router_va = struct.pack(">I", ECOS_LOAD_BASE + router_str_off)  # 0x8017169c
     wan0_host_key_va = struct.pack(">I", 0x801695E8)                # "wan0_hostname"
-    tenda_val_va = struct.pack(">I", 0x8016EA38)                    # "Tenda"
-
-    buf = bytearray(ecos_bytes)
-
-    # 1. Patch compiled-in router_defaults['wan0_hostname'] = "router"
-    for tbl_off in (0x19BD68, 0x284ECC):
-        if buf[tbl_off : tbl_off + 8] == wan0_host_key_va + tenda_val_va:
-            buf[tbl_off + 4 : tbl_off + 8] = router_va
-
-    # 2. Patch wandhcpc runtime loader so existing NVRAM (wan0_hostname=Tenda) also sends "router"
     stock_code = bytes.fromhex("b4f518009059650067022a01b0dbb4f2180090596500")
     patched_code = bytes.fromhex("b2f565006500650067022a01b0dbb2f2650065006500")
-    if buf[0x00D384:0x00D388] == wan0_host_key_va and buf[0x00CFB0:0x00CFC6] == stock_code:
-        buf[0x00D384:0x00D388] = router_va
-        buf[0x00CFB0:0x00CFC6] = patched_code
 
+    buf = bytearray(ecos_bytes)
+    # Revert the old hard-coded-'router' loader if present; stock loader
+    # (reads wan0_hostname from NVRAM) is left untouched.
+    if buf[0x00D384:0x00D388] == router_va and buf[0x00CFB0:0x00CFC6] == patched_code:
+        buf[0x00D384:0x00D388] = wan0_host_key_va
+        buf[0x00CFB0:0x00CFC6] = stock_code
+    return bytes(buf)
+
+
+# Backwards-compatible alias (older tests/scripts import this name).
+patch_upstream_hostname_to_router = patch_upstream_hostname_customizable
+
+
+# v2.0.0 factory defaults for use behind a main router (Archer 192.168.0.1):
+# WAN static .0.2 (no upstream DHCP lease to hang/conflict), private LAN
+# 192.168.1.1 with NAT on so LAN clients stay hidden behind this router,
+# AdGuard DNS, 120-minute DHCP lease, nightly auto-maintenance ~04:00 Dhaka.
+FACTORY_DEFAULT_VALUES = {
+    "wan0_proto": "static",
+    "wan0_ipaddr": "192.168.0.2",
+    "wan0_netmask": "255.255.255.0",
+    "wan0_gateway": "192.168.0.1",
+    "wan0_dns": "94.140.14.14 94.140.15.15",
+    "lan_ipaddr": "192.168.1.1",
+    "lan_gateway": "192.168.1.1",
+    "lan_dns": "94.140.14.14 94.140.15.15",
+    "dhcp_start": "192.168.1.100",
+    "dhcp_end": "192.168.1.249",
+    "lan_lease": "7200",
+    "restart_time": "4:00-4:05",
+    "reboot_time": "4:00-4:05",
+    "time_zone": "47",
+    "wan0_hostname": "Unknown",
+}
+# router_defaults entries {char *key, char *value, int flags} in both
+# compiled-in tables of US_F3V3.0re_V12.01.01.63 (verified offsets).
+FACTORY_DEFAULT_ENTRIES = {
+    "wan0_proto": (0x19B7BC, 0x284E3C, 0x284E78),
+    "wan0_ipaddr": (0x19B7A4, 0x284E84),
+    "wan0_netmask": (0x19C590, 0x284E90),
+    "wan0_gateway": (0x19C2FC, 0x284E9C),
+    "wan0_dns": (0x19B834, 0x284EA8),
+    "lan_ipaddr": (0x19C4D0, 0x284C38),
+    "lan_gateway": (0x19B990, 0x284C50),
+    "lan_dns": (0x19D058, 0x284C5C),
+    "dhcp_start": (0x19BABC, 0x28591C),
+    "dhcp_end": (0x19BB28, 0x285928),
+    "lan_lease": (0x19BD44, 0x284C8C),
+    "restart_time": (0x19D064, 0x2851A8),
+    "reboot_time": (0x19D61C,),
+    "time_zone": (0x19C9B0, 0x284D64),
+    "wan0_hostname": (0x19BD68, 0x284ECC),
+}
+
+
+def factory_defaults_blob() -> bytes:
+    vals = sorted(set(FACTORY_DEFAULT_VALUES.values()))
+    return b"".join(v.encode("ascii") + b"\x00" for v in vals)
+
+
+def patch_factory_defaults(ecos_bytes: bytes, blob_va: int) -> bytes:
+    """Point router_defaults entries at the new value strings (blob in ROMFS tail).
+
+    Only applies to the verified F3V3/F6 layout: every entry's key pointer
+    must resolve to the expected key, otherwise the image is left untouched.
+    NAT stays on (nat_type=sym, lan_proto=dhcp are already the defaults),
+    so LAN clients remain hidden behind this router on the main router.
+    """
+    def cstr(off: int) -> str:
+        end = ecos_bytes.find(b"\x00", off)
+        return ecos_bytes[off:end].decode("ascii", "replace")
+
+    for key, offsets in FACTORY_DEFAULT_ENTRIES.items():
+        for off in offsets:
+            key_va = struct.unpack(">I", ecos_bytes[off : off + 4])[0]
+            if cstr(key_va - ECOS_LOAD_BASE) != key:
+                return ecos_bytes
+    blob = factory_defaults_blob()
+    value_va = {}
+    cursor = blob_va
+    for v in sorted(set(FACTORY_DEFAULT_VALUES.values())):
+        value_va[v] = cursor
+        cursor += len(v) + 1
+    assert cursor - blob_va == len(blob)
+    buf = bytearray(ecos_bytes)
+    for key, offsets in FACTORY_DEFAULT_ENTRIES.items():
+        va = struct.pack(">I", value_va[FACTORY_DEFAULT_VALUES[key]])
+        for off in offsets:
+            buf[off + 4 : off + 8] = va
+    return bytes(buf)
+
+
+# DNS upstream port 53 -> 5353 (phone Termux ShieldDNS serving the network).
+# Verified in MIPS16e disassembly of US_F3V3.0re_V12.01.01.63:
+#   - Listen socket: li a1,53 @ 0x02a67a, jal create_bound_udp_socket(lan_ip, 53).
+#     MUST stay 53 so LAN clients can query this router normally.
+#   - Upstream forward: sockaddr_in at sp+24 (sin_len=32, sin_family=2,
+#     sin_port @ sp+26, sin_addr @ sp+28), li v0,53 @ 0x02b008,
+#     sh v0,26(sp), then jalx sendto(sock, buf, len, 0, sp+24, 32).
+#     This is the ONLY upstream destination port site; the client-reply
+#     sendto reuses the recvfrom sockaddr and has no port constant, and
+#     no reply source-port == 53 check exists in the dnsmasq thread.
+#   - LI is imm8-only in MIPS16e (EXTEND+LI is MIPS16e2, reserved here),
+#     so 5353 is built as (42 << 7) - 23 in 3 slots. The 2 extra slots
+#     come from dropping the sw/lw stack save+restore of v1=32 and
+#     a3=sp+24 around the memset call (both are recomputed with li/addu
+#     in the same slot count). sin_len/family/port/addr semantics and
+#     every other instruction in the sequence are preserved exactly.
+DNS5353_PATCH_OFF = 0x02AFEC
+DNS5353_STOCK_SEQ = bytes.fromhex(
+    "07066b20678767c36d00"  # addu a3,sp,24; li v1,32; move a0,a3; move a2,v1; li a1,0
+    "d352d751"              # sw v1,328(sp); sw a3,324(sp)
+    "1c8064626500"          # jalx memset; nop
+    "9352679d"              # lw v1,328(sp); move a0,sp
+    "6a02c459"              # li v0,2; sb v0,25(a0)        (sin_family)
+    "6a35c478cc4d"          # li v0,53; sb v1,24(a0); sh v0,26(a0)  (sin_len, sin_port)
+    "98419751"              # lw v0,4(s0); lw a3,324(sp)
+)
+DNS5353_PATCHED_SEQ = bytes.fromhex(
+    "07066b20678767c36d00"  # addu a3,sp,24; li v1,32; move a0,a3; move a2,v1; li a1,0
+    "1c8064626500"          # jalx memset; nop
+    "6b20679d"              # li v1,32; move a0,sp
+    "6a02c459"              # li v0,2; sb v0,25(a0)        (sin_family)
+    "6a2a325c4ae9"          # li v0,42; sll v0,v0,7; addu v0,-23  -> v0 = 5353
+    "c478cc4d"              # sb v1,24(a0); sh v0,26(a0)   (sin_len, sin_port=5353)
+    "98410706"              # lw v0,4(s0); addu a3,sp,24
+)
+assert len(DNS5353_STOCK_SEQ) == len(DNS5353_PATCHED_SEQ) == 38
+assert (42 << 7) - 23 == 5353
+
+
+def patch_dns_upstream_port_5353(ecos_bytes: bytes) -> bytes:
+    """Forward upstream DNS to port 5353 instead of 53 (listen stays 53).
+
+    Only applies to the verified F3V3/F6 layout: the exact stock
+    instruction sequence must be present, otherwise raise rather than
+    silently shipping a build that still forwards to port 53.
+    """
+    if ecos_bytes[0x02A67A:0x02A67C] != bytes.fromhex("6d35"):
+        raise RuntimeError("DNS5353: listen li a1,53 not found @ 0x02a67a; refusing to patch")
+    if ecos_bytes[DNS5353_PATCH_OFF:DNS5353_PATCH_OFF + len(DNS5353_STOCK_SEQ)] != DNS5353_STOCK_SEQ:
+        raise RuntimeError("DNS5353: stock upstream sockaddr sequence not found @ 0x02afec; refusing to patch")
+    buf = bytearray(ecos_bytes)
+    buf[DNS5353_PATCH_OFF:DNS5353_PATCH_OFF + len(DNS5353_PATCHED_SEQ)] = DNS5353_PATCHED_SEQ
     return bytes(buf)
 
 
@@ -544,6 +685,7 @@ def inject_overlay_romfs(
     parsed: ParsedImage,
     overlay_dir: pathlib.Path,
     login_domain: str = DEFAULT_LOGIN_DOMAIN,
+    dns_upstream_port_5353: bool = False,
 ) -> Tuple[bytes, List[Tuple[str, int, int]], int]:
     """
     Replace websRomPageIndex entries and ROMFS data region in-place without shifting ANY
@@ -551,7 +693,12 @@ def inject_overlay_romfs(
     and the verified login-domain / upstream-hostname patches.
     """
     base_ecos, domain_off = patch_login_domain(parsed.ecos_bin, login_domain)
-    base_ecos = patch_upstream_hostname_to_router(base_ecos)
+    base_ecos = patch_upstream_hostname_customizable(base_ecos)
+    if dns_upstream_port_5353:
+        base_ecos = patch_dns_upstream_port_5353(base_ecos)
+    defaults_blob = factory_defaults_blob()
+    defaults_blob_off = parsed.romfs_data_end - len(defaults_blob)
+    base_ecos = patch_factory_defaults(base_ecos, ECOS_LOAD_BASE + defaults_blob_off)
     ecos = bytearray(base_ecos)
 
     # First pass: load raw files and resolve compile-time tokens
@@ -637,6 +784,10 @@ def inject_overlay_romfs(
             0,
         )
         placed.append((web_path, data_off, sz))
+
+    if cursor > defaults_blob_off:
+        raise ValueError("Overlay exceeds ROMFS capacity (factory-defaults strings reserved at tail)")
+    ecos[defaults_blob_off : parsed.romfs_data_end] = defaults_blob
 
     # Sanity check: NO byte outside ROMFS table, ROMFS data, or the 20-byte domain slot changed!
     for seg_start, seg_end in [
@@ -753,6 +904,8 @@ def main() -> int:
     ap.add_argument("--verify-reloc", type=pathlib.Path, help="Optional 2nd stock .bin to prove 0-byte-diff stub relocation")
     ap.add_argument("--reproduce-stock", action="store_true", help="Reproduce untouched stock image round-trip before building")
     ap.add_argument("--keep-stub", action="store_true", help="Zero-pad LZMA to stock body length without relocating MIPS stub")
+    ap.add_argument("--dns-upstream-port-5353", action="store_true",
+                    help="Patch dnsmasq upstream forward port 53 -> 5353 (phone Termux ShieldDNS); listen port stays 53")
     args = ap.parse_args()
 
     if args.verify_reloc:
@@ -777,8 +930,13 @@ def main() -> int:
             f"repacked={repro_stats['total_bin_bytes']:,}B, cs6c_csum=0x0000, RTK0_CRC32=VALID, eCos_SHA256=IDENTICAL"
         )
 
-    new_ecos, placed, domain_off = inject_overlay_romfs(parsed, args.overlay, login_domain=args.domain)
+    new_ecos, placed, domain_off = inject_overlay_romfs(
+        parsed, args.overlay, login_domain=args.domain,
+        dns_upstream_port_5353=args.dns_upstream_port_5353,
+    )
     print(f"[PASS] Patched local login domain @ 0x{domain_off:06x}: http://{args.domain}/ & http://www.{args.domain}/")
+    if args.dns_upstream_port_5353:
+        print("[PASS] Patched DNS upstream forward port 53 -> 5353 @ 0x02afec (listen port stays 53)")
     out_bin, stats = pack_image(parsed, new_ecos, keep_stub=args.keep_stub)
 
     # Re-parse our own generated output to prove 100% structural validity

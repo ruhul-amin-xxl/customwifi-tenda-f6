@@ -1,5 +1,43 @@
 # Changelog
 
+## v3.0.0 — 2026-12-28
+- **Release:** approved classic Linksys-style UI (purple #6666cc/black, grey status sidebar, purple Save footer) with all features: Client Name custom/default **Unknown** (upstream DHCP hostname, live preview), DNS/Ad-Block in nav, night mode, 9 sections (Network Map, Internet/WISP, Wireless, DNS/Ad-Block, Guest, Devices/QoS+DHCP, NAT/DDNS, Security/Parental, System Tools), mobile sticky two-row nav, clients hidden behind private WISP, DNS upstream port 5353.
+- Screenshots in `docs/screenshots/v300-*.png`, README updated with screenshots, features and stock warning (correct stock V12.01.01.63, RTL8196E 1 MiB; never F6 V5.0 V12.02.02.77).
+- Firmware `out/tenda-f6-minimal-os-v3.0.0.bin` 752 KiB, SHA-256 `b85d0e05ed75024d806c8ef41a391e47eeb3d8368333f67db440d0540b890528`, 180 KiB headroom + TFTP variant. Tests 41 OK.
+- Flash-test note: after flashing, hard-refresh, save Client Name once (existing NVRAM not overwritten), reboot, check upstream client list shows the name. Goform hostname field unverified on hardware.
+
+## v2.5.0 — 2026-12-28 (local build, not pushed, not flash-tested)
+- **Approved hosted preview UI in firmware** ("Shundor, os de ei page er"): 9-section nav (Network Map, Internet, Wireless, DNS/Ad-Block, Guest Network, Devices/QoS + DHCP, NAT Forwarding/DDNS, Security/Parental Controls, System Tools — all visible in Basic+Advanced), classic Linksys purple #6666cc/black, grey status sidebar, purple footer, mobile sticky two-row grid nav (5+4, no clipping/side-scroll), Client Name live "Upstream router will see" preview (default Unknown, wan hostname wiring unchanged), night mode. All features/goform wiring kept, clients not exposed. Version badge v2.5.0, cache-bust ?v=250. www 188,306 B; bin `out/tenda-f6-minimal-os-v2.5.0.bin` 752 KiB, SHA-256 fa8ffc0d…ae5d, 180 KiB headroom, DNS-5353 incl. Tests 41 OK. Push only after flash-test + perfect.
+
+
+## v2.4.0-linksys — 2026-12-28 (local build, not pushed, not flash-tested)
+- **Classic Linksys (WRT54G) UI style** at Ruhul's order ("Eita use kor"): purple `#6666cc` + black header/tabs, grey `#e7e7e7` sidebar, square cards/form rows, purple Save/footer bar, modern readable spacing, sticky black/purple mobile top nav with all sections. Style only — all features kept: Client Name (default "Unknown"), DNS/Ad-Block in nav, night mode, WISP/Internet/Wireless/System settings, clients not exposed, mobile nav visible. www 189,842 B; preview `docs/preview-ui-v2.html` regenerated; local build `out/tenda-f6-minimal-os-v2.4.0-linksys.bin` (752 KiB, SHA-256 6dc176cc…e37f, incl. DNS-5353) + TFTP variant. Tests 41 OK. Push only after user flash-tests and says perfect.
+
+## v2.3.1-mobilenav — 2026-12-28 (local build, not pushed, not flash-tested)
+- **Phone nav fix:** mobile nav was a fixed bottom bar (invisible in phone preview viewers) and System Tools was unreachable on phone (advanced-only, Basic/Advanced toggle desktop-only). Now an in-flow sticky top nav under the mobile topbar, horizontally scrollable, 54px targets, all sections shown on phone (Network Map, Internet incl. Client Name, Wireless, DNS/Ad-Block, System Tools). Night mode via existing tokens; www 185,694 B total.
+- Includes v2.3.0 UI redesign + Client Name + DNS-5353. Local build `out/tenda-f6-minimal-os-v2.3.1-mobilenav.bin` (752 KiB, SHA-256 afebaddd…2538) + TFTP variant; preview `docs/preview-ui-v2.html` regenerated. Tests 41 OK. Push only after user flash-tests and says perfect.
+
+## v2.2.0-clientname — 2026-12-28 (local build, not pushed, not flash-tested)
+- **Client Name setting** (Internet page, under Connection Type): custom name this router presents upstream as a DHCP client (Option 12 hostname), **default "Unknown"**. Validation: letters/numbers/hyphens, max 32, no leading/trailing hyphen; empty = Unknown.
+- Builder: removed the old hard-coded `wandhcpc` "router" hostname patch — loader is stock again and reads NVRAM `wan0_hostname`; factory default `wan0_hostname=Unknown` in both `router_defaults` tables. UI save sends `wanHostName`/`wan_hostname` in `wanAdvCfg` (goform field name UNVERIFIED on hardware — see flash-test notes); existing NVRAM is not overwritten by flashing, so save Client Name once (or factory reset) after flashing.
+- Local build `out/tenda-f6-minimal-os-v2.2.0-clientname.bin` (SHA-256 38447cbc76c1785e15413f8d00cbf87a8b94c066b97ea3188d9e2bbb3acba0a2, incl. DNS-5353 patch), preview `docs/preview-client-name.html`. Push only after user flash-tests and says perfect.
+
+## v2.1.0-dns5353 — 2026-12-19 (local special build, not pushed)
+- **DNS upstream forward port 53 → 5353** (`--dns-upstream-port-5353` builder flag): dnsmasq still listens on LAN port 53, but forwards upstream queries to `<wan_dns>:5353` so a non-root phone running ShieldDNS in Termux on port 5353 can serve the whole network. Verified MIPS16e patch @ eCos `0x02afec` (upstream `sendto` sockaddr `sin_port` built as `(42<<7)-23=5353`; listen `li a1,53` @ `0x02a67a` untouched; no reply source-port check exists). Set WAN Primary DNS to the phone IP (secondary empty/same), LAN DNS to this router's LAN IP so clients use the proxy. Router-internal resolver (DDNS etc.) still queries port 53 and will not reach the phone. Local build `out/tenda-f6-minimal-os-v2.1.0-dns5353.bin`, pending flash-test; push only after user says perfect.
+
+## v2.0.0 — 2026-12-19
+- **Factory defaults for use behind a main router:** WAN static `192.168.0.2/24`, gateway `192.168.0.1`, DNS AdGuard `94.140.14.14`/`94.140.15.15`; LAN `192.168.1.1`, DHCP on, pool `192.168.1.100`–`192.168.1.249`, lease 120 min; NAT on so LAN clients stay hidden on the main router (only this router shows). Patched into both compiled-in `router_defaults` tables; applies on factory reset.
+- **Nightly auto-maintenance ~04:00 Dhaka** (`restart_time`/`reboot_time` `4:00-4:05`, timezone default Dhaka) as DHCP lease-table hang watchdog. No native DHCP watchdog thread exists in the stock eCos binary to patch — the scheduled idle reboot is the mitigation.
+- UI mirrors defaults (LAN/DHCP/DNS fields, auto-maintenance checked). Local build only, not pushed, pending flash-test.
+
+## v1.8.0 — 2026-12-16
+- **Mercusys-style Web UI behavior (original implementation):** Quick Setup | Basic | Advanced header tabs; interactive Network Map (clickable Internet / Router / Clients nodes with detail panel and jump-to-settings); Quick Setup wizard flow (1. Internet -> 2. Wireless -> 3. Summary, Back/Next/Finish, per-step validation); Basic (Network Map, Internet, Wireless, Guest, Parental, QoS) and Advanced (Operation Mode, WPS, Wireless Schedule, Network, DHCP Server, NAT Forwarding, Access Control, DDNS, Security, System Tools) pages with existing save/apply endpoints, toggles and tables. Bridge Hide Devices, night mode and 15-minute session kept. No third-party code/assets/branding. Not pushed to GitHub pending hardware test.
+
+## v1.7.0 — 2026-12-16
+- **Mercusys-core lean firmware:** original Mercusys-style UI (white header, teal accent, Basic/Advanced tabs, Network Map / Internet / Wireless / Guest / Parental / QoS in Basic; Operation Mode / WPS / Wireless Schedule / Network / DHCP / NAT Forwarding / Access Control / DDNS / Security / System Tools in Advanced), core features only, extras dropped. Bridge Hide Devices + night mode kept. No third-party code/assets/branding. Direct MW325R binary port is hardware-impossible (1.7 MB image vs 1 MiB flash, different SoC). Not pushed to GitHub pending hardware test.
+## v1.6.0 — 2026-12-16
+- **Archer-core lean firmware:** original Archer-style UI (cyan gradient header, Basic/Advanced tabs, Network Map / Internet / Wireless / Guest / Parental / QoS in Basic; Status / Network / DHCP / NAT Forwarding / Security / System Tools in Advanced), core features only. Dropped Feature Hub tile grid and gimmicks. Bridge Hide Devices + night mode kept. No third-party code/assets/branding. Not pushed to GitHub pending hardware test.
+
 ## v1.5.0 — 2026-12-16
 - **Standard router layout:** navy full-height sidebar (Status / Internet / Wireless / LAN / DHCP Server / Connected Devices / Port Forwarding / Parental Controls / Security / System Tools), flat cards, blue accent `#0091da`, night mode kept, bridge-exposure warning + Hide Devices on dashboard, 15-minute session keep-alive kept. All features/endpoints unchanged.
 - **App v2.1.0 (versionCode 210):** Standard default palette, Night palette matched to web, Network Map / Real-Time Traffic / Connected Devices dashboard labels, 10 themes kept, native Compose (no WebView).

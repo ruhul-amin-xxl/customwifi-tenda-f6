@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+<title>CustomWiFi — Tenda F6 · N300</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<style>:root{color-scheme:light;--bg:#e7e7e7;--card:#fff;--line:#c9c9d6;--text:#111;--soft:#333;--muted:#666;--acc:#6666cc;--acc2:#7a7ad6;--acc-soft:#e6e6f7;--ok:#12994f;--warn:#d97706;--err:#dc2626;--side:#000;--side2:#6666cc;--r:6px;--sh:0 1px 3px rgba(0,0,0,.18);--ease:cubic-bezier(.22,1,.36,1)}
+[data-theme=dark]{color-scheme:dark;--bg:#14141c;--card:#1e1e28;--line:#3a3a4d;--text:#f2f2fa;--soft:#d6d6ea;--muted:#a3a3bd;--acc-soft:#2c2c52;--side:#000;--side2:#4d4da8;--sh:0 10px 30px -12px rgba(0,0,0,.55)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);min-height:100vh}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(18,153,79,.45)}50%{box-shadow:0 0 0 7px rgba(18,153,79,0)}}
+@keyframes shimmer{to{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.hide,[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+button{font:inherit}
+/* header */
+.archer-head{position:sticky;top:0;z-index:40;height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 26px;background:linear-gradient(90deg,var(--side),var(--side2));color:#fff;box-shadow:0 8px 28px -12px rgba(6,20,29,.55)}
+.ah-brand{font-size:20px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap;overflow:hidden}
+.ah-brand span{font-size:12.5px;font-weight:500;color:#9fc3d2}
+.ver{display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(102,102,204,.18);color:#5ee8dd;font-size:10.5px;font-weight:800;letter-spacing:.8px}
+.ah-tabs{display:flex;gap:6px;background:rgba(255,255,255,.08);padding:5px;border-radius:12px}
+.ah-tab{border:0;background:transparent;color:#c7dde8;padding:8px 20px;border-radius:8px;cursor:pointer;font-weight:650;text-decoration:none;transition:background .2s,color .2s}
+.ah-tab:hover{color:#fff}
+.ah-tab.active{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;box-shadow:0 6px 16px -6px rgba(102,102,204,.7)}
+/* layout */
+.app-layout{display:grid;grid-template-columns:248px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.sidebar{position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;padding:22px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:linear-gradient(180deg,var(--side),var(--side2));color:#dcebf2}
+.side-top{display:flex;flex-direction:column;gap:18px}
+h1.brand{margin:0;padding:2px 8px;display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1.1;color:#fff}
+.brand small{display:block;margin-top:3px;color:#8fb4c4;font-weight:600;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase}
+.brand-ico{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--acc2),var(--acc));display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:0 10px 22px -8px rgba(102,102,204,.8)}
+.brand-ico svg{width:22px;height:22px}
+.brand-ico.lg{width:56px;height:56px;border-radius:17px}
+.side-status-box{padding:13px 15px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.side-status-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#8fb4c4;font-weight:800}
+.side-status-val{margin-top:7px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{position:relative;width:100%;display:flex;align-items:center;gap:11px;background:transparent;color:#b9d2de;border:0;padding:10px 13px;border-radius:11px;cursor:pointer;font-weight:600;font-size:14px;text-align:left;transition:background .18s,color .18s}
+nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+nav button[aria-selected=true],nav button.active{background:linear-gradient(90deg,rgba(102,102,204,.22),rgba(102,102,204,.06));color:#fff}
+nav button[aria-selected=true]::before,nav button.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3.5px;border-radius:4px;background:var(--acc2)}
+nav svg{width:19px;height:19px;flex-shrink:0;opacity:.9}
+.side-foot{display:flex;flex-direction:column;gap:9px;padding-top:15px;border-top:1px solid rgba(255,255,255,.12)}
+main.wrap{padding:28px 30px 52px;min-width:0;animation:rise .45s var(--ease) both}
+.topbar-mobile{display:none}
+.page-head{margin:2px 2px 22px}
+.page-head h2{margin:0;font-size:clamp(25px,3.4vw,34px);font-weight:850;letter-spacing:-.8px;line-height:1.08}
+.page-head p{margin:6px 0 0;color:var(--muted);font-size:13.5px}
+.bento-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:23px;margin-bottom:18px;box-shadow:var(--sh);animation:rise .45s var(--ease) both}
+.card h2,.card h3{margin:0 0 15px;font-size:17px;font-weight:800;letter-spacing:-.2px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.card h3{font-size:15px;color:var(--acc);margin-top:20px}
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--acc),var(--acc2),transparent)}
+.hero-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.hero-status{display:flex;align-items:center;gap:11px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--warn);flex-shrink:0}
+.dot.ok{background:var(--ok);animation:pulse 1.9s infinite}
+.dot.err{background:var(--err)}
+.hero-title{font-size:21px;font-weight:850;letter-spacing:-.3px;line-height:1.15}
+.topo{display:grid;grid-template-columns:1fr auto 1.15fr auto 1fr;align-items:center;gap:12px;padding:16px;margin-bottom:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.topo-node{padding:15px;border-radius:13px;background:var(--card);border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.topo-node:hover{border-color:var(--acc2)}
+.topo-node.center{background:var(--acc-soft);border-color:rgba(102,102,204,.4)}
+.topo-tag{font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
+.topo-node.center .topo-tag{color:var(--acc)}
+.topo-name{font-size:16px;font-weight:800;margin-top:3px;overflow-wrap:anywhere}
+.topo-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.topo-link{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--acc);font-size:10.5px;font-weight:850}
+.topo-line{width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--line),var(--acc2),var(--line));background-size:200% 100%;animation:shimmer 1.7s linear infinite}
+.map-node{font:inherit;text-align:left;cursor:pointer;width:100%;color:var(--text)}
+.map-node[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px rgba(102,102,204,.28)}
+.map-detail{margin:0 0 16px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;background:var(--acc-soft);font-size:13.5px}
+.map-detail b{color:var(--acc)}
+.map-detail .btn{margin-top:10px}
+dl.grid{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;transition:border-color .2s}
+.stat:hover{border-color:rgba(102,102,204,.45)}
+.stat dt{font-size:10px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);font-weight:850}
+.stat dd{margin:6px 0 0;font-size:22px;font-weight:850;letter-spacing:-.4px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat dd.down{color:var(--acc)}
+.stat dd.up{color:var(--ok)}
+.skel{display:inline-block;min-width:78px;height:19px;border-radius:7px;background:linear-gradient(90deg,var(--line) 25%,var(--acc-soft) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+/* bars */
+.warn-bar,.info-bar,.stealth-bar,.stealth-ok-bar{border-radius:var(--r);padding:16px 19px;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:13px;animation:rise .4s var(--ease) both;border:1px solid}
+.warn-bar,.stealth-bar{background:#fff8e6;border-color:#f0d48a;color:#5c4303}
+.info-bar{background:#eaf4ff;border-color:#bcd9fb;color:#123a5c}
+.stealth-ok-bar{background:#eafaf0;border-color:#a9e5c2;color:#0d4d27}
+[data-theme=dark] .warn-bar,[data-theme=dark] .stealth-bar{background:#33270c;color:#f3d894;border-color:#6b5518}
+[data-theme=dark] .info-bar{background:#0e2c47;color:#bcd9fb;border-color:#1d4a73}
+[data-theme=dark] .stealth-ok-bar{background:#0c2f1c;color:#a9e5c2;border-color:#1c5c36}
+.info-copy{flex:1 1 290px}
+.info-copy strong{font-size:15.5px;display:block;margin-bottom:2px}
+.noscript-box{max-width:960px;margin:18px auto;padding:15px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;font-weight:700}
+/* forms */
+.row{display:grid;grid-template-columns:176px minmax(0,1fr);gap:6px 16px;align-items:start;margin-bottom:14px}
+.row>label{color:var(--soft);font-size:13.5px;font-weight:650;padding-top:11px}
+.field-col{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
+.field-lbl{display:block;font-size:13px;font-weight:650;color:var(--soft);margin-bottom:7px}
+.help{font-size:12.5px;color:var(--muted);margin:0}
+.field-err{font-size:12.5px;color:var(--err);margin:0}
+.field-err:empty{display:none}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;transition:border-color .18s,box-shadow .18s,background .18s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(102,102,204,.15);background:var(--card);outline:none}
+input.invalid,select.invalid{border-color:var(--err)}
+input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{color:var(--soft);font-size:13px;max-width:100%}
+.pwd-wrap{display:flex;align-items:center;gap:8px;width:100%}
+.pwd-wrap input{flex:1;min-width:0}
+.eye-btn{background:var(--card);color:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:12.5px;font-weight:700;white-space:nowrap;transition:border-color .18s,color .18s}
+.eye-btn:hover{color:var(--acc);border-color:var(--acc2)}
+.chk-line{display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600;color:var(--soft)}
+.chk-line input{width:auto;accent-color:var(--acc)}
+.sw{position:relative;display:inline-block;width:52px;height:29px;margin-top:6px;flex-shrink:0}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;pointer-events:none;background:#ccd9df;border-radius:99px;transition:background .25s}
+[data-theme=dark] .sw span{background:#27485a}
+.sw span:before{content:"";position:absolute;left:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.22);transition:transform .3s var(--ease)}
+.sw input:checked+span{background:linear-gradient(135deg,var(--acc2),var(--acc))}
+.sw input:checked+span:before{transform:translateX(23px)}
+.sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.inline{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.mt-sm{margin-top:9px}.mt-md{margin-top:16px}.mb-sm{margin-bottom:11px}.mb-md{margin-bottom:16px}
+.w-full{width:100%;max-width:100%}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;border:0;border-radius:12px;padding:11px 22px;font-weight:800;font-size:13.5px;cursor:pointer;text-decoration:none;box-shadow:0 9px 20px -9px rgba(102,102,204,.75);transition:filter .18s,transform .12s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--card);color:var(--text);border:1.5px solid var(--line);box-shadow:none}
+.btn.sec:hover{border-color:var(--acc2);color:var(--acc)}
+.btn.danger{background:#fef2f2;color:var(--err);border:1.5px solid #fecaca;box-shadow:none}
+.btn.danger:hover{background:var(--err);color:#fff}
+[data-theme=dark] .btn.danger{background:#33121a;border-color:#6e2434}
+.btn.sm{padding:8px 15px;font-size:12.5px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn[aria-busy=true]::before{content:"";width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--acc-soft);color:var(--acc);border:1px solid rgba(102,102,204,.35);white-space:nowrap}
+.pill.wired,.pill.ok-pill{background:#eafaf0;color:var(--ok);border-color:#a9e5c2}
+.pill.me{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe;margin-left:7px}
+/* tables */
+.tbl-wrap{overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:850;font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;white-space:nowrap}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--acc-soft)}
+.sort-btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+.empty-state{padding:24px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;background:var(--bg)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:11px;margin-bottom:15px}
+.search-in{max-width:290px}
+.days-grid{display:flex;flex-wrap:wrap;gap:8px}
+.day-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:99px;background:var(--bg);border:1.5px solid var(--line);font-size:12.5px;cursor:pointer;transition:border-color .18s,color .18s}
+.day-chip:hover{border-color:var(--acc2);color:var(--acc)}
+.time-range{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.time-range input,.time-range select{width:auto;max-width:120px}
+.code-pre{background:#000;border-radius:14px;padding:15px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#cfcff5;max-height:290px;overflow:auto;white-space:pre-wrap;margin:11px 0 0}
+.lim-cell{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:160px}
+.lim-cell select{max-width:170px;padding:8px 10px;font-size:12.5px}
+.lim-cell input{max-width:90px;padding:8px 10px;font-size:12.5px}
+.dev-name-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.dev-name-in{background:var(--bg);border:1.5px solid var(--line);color:var(--text);font-weight:750;font-size:13.5px;padding:8px 11px;border-radius:10px;max-width:190px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--muted)}
+.inline-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;align-items:end;margin-bottom:16px}
+.inline-add label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:15px;margin-right:7px;vertical-align:middle}
+.sig i{display:block;width:3.5px;border-radius:2px;background:var(--line)}
+.sig i.b1{height:5px}.sig i.b2{height:8px}.sig i.b3{height:11px}.sig i.b4{height:15px}
+.sig i.on{background:var(--ok)}.sig.mid i.on{background:var(--warn)}.sig.low i.on{background:var(--err)}
+.prog-wrap{margin-top:14px;padding:16px;border-radius:14px;background:#fff8e6;border:1px solid #f0d48a}
+[data-theme=dark] .prog-wrap{background:#33270c;border-color:#6b5518}
+.prog-native{width:100%;height:14px;margin:9px 0;display:block;accent-color:var(--acc)}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:11px}
+.hub-tile{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;font:inherit;color:var(--text);transition:border-color .18s,background .18s,transform .18s}
+.hub-tile:hover{border-color:var(--acc2);background:var(--acc-soft);transform:translateY(-2px)}
+.hub-tile b{display:block;font-size:13.5px;color:var(--acc)}
+.hub-tile span{font-size:12px;color:var(--muted)}
+#feature-hub h3{margin:0}
+.flash{outline:3px solid var(--acc);outline-offset:3px}
+/* modal / toast */
+.modal-backdrop{position:fixed;inset:0;z-index:120;background:rgba(6,20,29,.5);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-box{width:100%;max-width:460px;background:var(--card);color:var(--text);border-radius:20px;padding:26px;box-shadow:0 34px 90px rgba(0,0,0,.3);animation:pop .3s var(--ease) both}
+.modal-box h2{margin:0 0 9px;font-size:20px;font-weight:850}
+.modal-box p{color:var(--soft)}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.toast{position:fixed;right:22px;bottom:22px;z-index:130;max-width:400px;padding:15px 19px;border-radius:15px;background:#000;color:#fff;font-weight:750;box-shadow:0 24px 55px rgba(0,0,0,.32);animation:rise .35s var(--ease) both}
+.toast.ok{background:#0f7a3e}.toast.err{background:#c81e1e}
+/* login / wizard */
+.login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+.login-center{width:100%;max-width:448px;animation:rise .5s var(--ease) both}
+.login-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 33px 27px;box-shadow:var(--sh)}
+.login-head{display:flex;align-items:center;gap:15px;margin-bottom:26px}
+.login-title{margin:0;font-size:29px;font-weight:850;letter-spacing:-.8px;color:var(--text)}
+.login-sub{margin:3px 0 0;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.login-foot{margin-top:23px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);text-align:center}
+.login-foot a{color:var(--acc);font-weight:800;text-decoration:none}
+.login-shell{max-width:460px;margin:6vh auto;padding:0 16px}
+.wiz-steps{display:flex;margin:0 0 20px;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--bg)}
+.wiz-step{flex:1;text-align:center;padding:11px 6px;font-weight:700;font-size:13px;color:var(--muted)}
+.wiz-step.active{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff}
+.wiz-step.done{color:var(--acc);background:var(--acc-soft)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+.muted{color:var(--muted);font-size:13px}
+.divider{border:0;border-top:1px solid var(--line);margin:17px 0}
+footer{margin-top:26px;padding-top:17px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px;color:var(--muted);font-size:12.5px}
+footer a{color:var(--acc);text-decoration:none;font-weight:800}
+.theme-btn{cursor:pointer}
+/* responsive */
+@media(max-width:980px){.bento-2{grid-template-columns:1fr}.topo{grid-template-columns:1fr;text-align:center}.topo-link{flex-direction:row;justify-content:center}.topo-line{width:26px}}
+@media(max-width:820px){
+body{padding-bottom:24px}
+.archer-head{display:none}
+.app-layout{display:block}
+/* display:contents lets the nav stick for the full page height (its
+   sidebar parent would otherwise end right below the nav) */
+.sidebar,.side-top{display:contents}
+.side-top>h1.brand,.side-status-box,.side-foot{display:none}
+.topbar-mobile{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:10px 12px 2px;padding:11px 14px;border-radius:17px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.topbar-title{font-weight:850;font-size:17px;display:flex;align-items:center;gap:9px;min-width:0}
+.topbar-title .brand-ico{width:34px;height:34px;border-radius:10px}
+/* In-flow sticky top nav: visible on load (fixed bottom nav was invisible
+   in embedded/phone preview viewers) and sticks while scrolling */
+nav{position:sticky;top:8px;z-index:45;display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:4px;margin:8px 12px 4px;padding:7px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 22px 50px -14px rgba(6,20,29,.35)}
+nav::-webkit-scrollbar{display:none}
+/* Basic/Advanced toggle is desktop-only, so show every section on phone
+   (otherwise System Tools etc. are unreachable in Basic mode) */
+nav button{display:flex!important;flex:0 0 auto;min-width:64px;flex-direction:column;justify-content:center;text-align:center;gap:3px;padding:8px 5px;font-size:10.5px;min-height:54px;border-radius:14px;color:var(--soft)}
+nav button:hover{background:var(--acc-soft);color:var(--acc)}
+nav button[aria-selected=true],nav button.active{background:var(--acc-soft);color:var(--acc)}
+nav button[aria-selected=true]::before,nav button.active::before{display:none}
+main.wrap{padding:16px 13px 30px}
+.card{padding:19px;border-radius:15px}
+.row{grid-template-columns:1fr;gap:5px}
+.row>label{padding-top:0}
+.ah-tab{padding:8px 13px}
+.toast{bottom:22px;left:12px;right:12px;max-width:none}
+.login-card{padding:29px 23px 23px;border-radius:20px}
+.search-in{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* classic Linksys identity (WRT54G): purple #6666cc + black tabs, grey sidebar */
+.archer-head{background:#000;border-bottom:6px solid #6666cc;box-shadow:none;height:58px}
+.ah-brand{letter-spacing:2px;text-transform:uppercase}
+.ah-brand span{color:#cfcff5;text-transform:none;letter-spacing:0}
+.ver{background:#6666cc;color:#fff;border-radius:3px}
+.ah-tabs{background:#000;padding:0;gap:0;border-radius:0}
+.ah-tab{color:#fff;border-radius:0;padding:10px 18px}
+.ah-tab:hover{background:#333}
+.ah-tab.active{background:#6666cc;box-shadow:none}
+.app-layout{max-width:1280px;background:var(--card);box-shadow:0 2px 14px rgba(0,0,0,.25)}
+.sidebar{top:58px;height:calc(100vh - 58px);background:#e7e7e7;color:#111;border-right:1px solid var(--line)}
+[data-theme=dark] .sidebar{background:#1a1a24;color:#f2f2fa}
+h1.brand{color:#111}
+[data-theme=dark] h1.brand{color:#fff}
+.brand small{color:#6666cc}
+.brand-ico{background:#6666cc;border-radius:4px;box-shadow:none}
+.side-status-box{background:#fff;border:1px solid var(--line);border-radius:4px}
+[data-theme=dark] .side-status-box{background:#242433}
+.side-status-lbl{color:#6666cc}
+nav{gap:0}
+nav button{color:#111;border-radius:0;padding:11px 13px;border-bottom:1px solid var(--line)}
+[data-theme=dark] nav button{color:#e6e6f7}
+nav button:hover{background:#d9d9f2;color:#000}
+[data-theme=dark] nav button:hover{background:#2c2c52;color:#fff}
+nav button[aria-selected=true],nav button.active{background:#6666cc;color:#fff}
+nav button[aria-selected=true]::before,nav button.active::before{display:none}
+.side-foot{border-top:1px solid var(--line)}
+main.wrap{background:var(--card)}
+.page-head{border-bottom:3px solid #6666cc;padding-bottom:10px}
+.page-head h2{font-size:26px;letter-spacing:0}
+.card{border-radius:4px;box-shadow:none;border:1px solid var(--line)}
+.card h2,.card h3{color:#111}
+[data-theme=dark] .card h2,[data-theme=dark] .card h3{color:#fff}
+.card h3{color:#6666cc}
+.hero::before{background:#6666cc;height:6px}
+.topo,.stat,.empty-state,.hub-tile,.day-chip{border-radius:4px}
+.topo-node{border-radius:4px}
+input,select,textarea{border-radius:3px;border:1px solid #999;background:#fff}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea{background:#14141c}
+input:focus,select:focus,textarea:focus{border-color:#6666cc;box-shadow:0 0 0 3px rgba(102,102,204,.25)}
+.eye-btn,.dev-name-in,.lim-cell select,.lim-cell input{border-radius:3px}
+.btn{background:#6666cc;border-radius:3px;box-shadow:none;padding:10px 24px}
+.btn:hover{background:#5555b8;filter:none}
+.btn.sec{background:#e7e7e7;color:#111;border:1px solid #999}
+[data-theme=dark] .btn.sec{background:#2a2a3a;color:#fff}
+.btn.sec:hover{border-color:#6666cc;color:#6666cc}
+.btn.sm{border-radius:3px}
+.sw span{border-radius:3px}
+.sw span:before{border-radius:2px}
+.sw input:checked+span{background:#6666cc}
+.pill{border-radius:3px}
+th{background:#6666cc;color:#fff;letter-spacing:.4px}
+tbody tr:hover{background:#e6e6f7}
+[data-theme=dark] tbody tr:hover{background:#2c2c52}
+.hub-tile b{color:#6666cc}
+.hub-tile:hover{border-color:#6666cc;background:#e6e6f7;transform:none}
+[data-theme=dark] .hub-tile:hover{background:#2c2c52}
+.wiz-steps{border-radius:3px}
+.wiz-step.active{background:#6666cc}
+.login-card{border-radius:6px;border-top:8px solid #6666cc;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.login-title{letter-spacing:1px;text-transform:uppercase;font-size:24px}
+.modal-box{border-radius:6px;border-top:8px solid #6666cc}
+.toast{border-radius:4px;background:#000;border-left:6px solid #6666cc}
+footer{background:#6666cc;color:#fff;margin:26px -30px -52px;padding:14px 30px;border:0}
+footer a{color:#fff;text-decoration:underline}
+@media(max-width:820px){
+.topbar-mobile{background:#000;color:#fff;border:0;border-bottom:5px solid #6666cc;border-radius:0;margin:0;padding:12px 14px;box-shadow:none}
+.topbar-title .brand-ico{background:#6666cc;border-radius:3px}
+nav{top:0;margin:0;padding:0;gap:0;border-radius:0;background:#000;border:0;border-bottom:5px solid #6666cc;box-shadow:none}
+nav button{color:#fff;border-bottom:0;border-radius:0;min-width:70px;min-height:56px}
+nav button:hover{background:#333;color:#fff}
+nav button[aria-selected=true],nav button.active{background:#6666cc;color:#fff}
+main.wrap{padding:16px 13px 30px}
+.card{border-radius:4px}
+footer{margin:26px -13px -30px;padding:14px}
+}
+</style>
+</head>
+<body>
+<noscript>
+<div class="noscript-box" role="alert">
+JavaScript is required to manage Tenda F6 · N300 router settings.
+</div>
+</noscript>
+<div class="topbar-mobile">
+<div class="topbar-title">
+<span class="brand-ico" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/>
+</svg>
+</span>
+<span>CustomWiFi <span class="ver">v2.1.0</span></span>
+</div>
+<div class="inline">
+<span id="hdr-mode-mob" class="pill">Connecting</span>
+<a href="./quickset.html" class="btn sec sm">Wizard</a>
+<button id="btn-theme-mob" type="button" class="btn sec sm theme-btn" aria-pressed="false" aria-label="Toggle night mode">🌙</button>
+<button id="btn-logout-mob" type="button" class="btn sec sm hide" hidden aria-hidden="true">Sign Out</button>
+</div>
+</div>
+<header class="archer-head"><div class="ah-brand">CustomWiFi <span>Tenda F6 N300</span> <span class="ver">v2.1.0</span></div><div class="ah-tabs"><a class="ah-tab" href="./quickset.html">Quick Setup</a><button id="mode-basic" type="button" class="ah-tab active">Basic</button><button id="mode-advanced" type="button" class="ah-tab">Advanced</button></div></header>
+<div class="app-layout">
+<aside class="sidebar">
+<div class="side-top">
+<h1 class="brand">
+<span class="brand-ico" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+<path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/>
+</svg>
+</span>
+<span>CustomWiFi<small>Tenda F6 · N300</small><span class="ver">v2.1.0</span></span>
+</h1>
+<div class="side-status-box">
+<div class="side-status-lbl">Active Mode</div>
+<div class="side-status-val">
+<span id="hdr-mode" class="pill">Loading</span>
+</div>
+</div>
+<nav role="tablist" aria-label="Router Console Navigation">
+<button id="t-status" data-group="basic advanced" type="button" role="tab" aria-selected="true" aria-controls="p-status" tabindex="0" class="active">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+<span>Network Map</span>
+</button>
+<button id="t-wan" data-group="basic advanced" type="button" role="tab" aria-selected="false" aria-controls="p-wan" tabindex="-1">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+<span>Internet</span>
+</button>
+<button id="t-wifi" data-group="basic advanced" type="button" role="tab" aria-selected="false" aria-controls="p-wifi" tabindex="-1">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+<span>Wireless</span>
+</button>
+<button type="button" class="nav-goto" data-group="basic advanced" data-tab="system" data-anchor="f-dns"><span>🛡 DNS / Ad-Block</span></button>
+<button type="button" class="nav-goto" data-group="basic" data-tab="wifi" data-anchor="sec-guest"><span>Guest Network</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="system" data-anchor="f-lan"><span>Network</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="system" data-anchor="f-lan"><span>DHCP Server</span></button>
+<button id="t-devices" data-group="basic advanced" type="button" role="tab" aria-selected="false" aria-controls="p-devices" tabindex="-1">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="13" height="10" rx="2"/><path d="M6 18h5M8.5 14v4"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg>
+<span>QoS / Devices</span>
+</button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="wan" data-anchor="f-portfwd"><span>NAT Forwarding</span></button>
+<button type="button" class="nav-goto" data-group="basic advanced" data-tab="system" data-anchor="f-parent"><span>Parental Controls</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="system" data-anchor="f-fw"><span>Security</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="wifi" data-anchor="f-relay"><span>Operation Mode</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="wifi" data-anchor="sec-wps"><span>WPS</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="wifi" data-anchor="sec-schedule"><span>Wireless Schedule</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="system" data-anchor="f-fw"><span>Access Control</span></button>
+<button type="button" class="nav-goto" data-group="advanced" data-tab="wan" data-anchor="f-ddns"><span>DDNS</span></button>
+<button id="t-system" data-group="advanced" type="button" role="tab" aria-selected="false" aria-controls="p-system" tabindex="-1">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+<span>System Tools</span>
+</button>
+</nav>
+</div>
+<div class="side-foot">
+<a href="./quickset.html" class="btn sec sm w-full">Quick Setup Wizard</a>
+<label class="chk-line" title="Auto-refresh live metrics (pauses in background tabs)">
+<input id="chk-auto-refresh" type="checkbox" checked>
+<span>Live Auto-Refresh</span>
+</label>
+<button id="btn-theme" type="button" class="btn sec sm w-full theme-btn" aria-pressed="false">🌙 Night Mode</button>
+<button id="btn-logout" type="button" class="btn sec sm w-full hide" hidden aria-hidden="true">Sign Out</button>
+</div>
+</aside>
+<main class="wrap">
+<section id="login-screen" class="login-shell hide" hidden aria-hidden="true" aria-labelledby="h-login">
+<form id="f-inline-login" class="card hero" method="post" action="/login/Auth" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h2 id="h-login">Session Locked</h2>
+<p class="muted mb-md">Enter your administrator password to resume.</p>
+<div class="pwd-wrap mb-sm">
+<input id="login-pass" name="password" type="password" maxlength="32" placeholder="Administrator password" autocomplete="current-password" required>
+<button type="button" class="eye-btn" data-eye="login-pass" aria-pressed="false">Show</button>
+</div>
+<p id="err-login-pass" class="field-err" role="alert"></p>
+<p id="login-error" class="err mb-sm" role="alert"></p>
+<button id="btn-inline-login" type="submit" class="btn w-full">Unlock Console</button>
+</form>
+</section>
+<div id="app-shell">
+<div id="nopwd-bar" class="warn-bar hide" hidden aria-hidden="true" role="region" aria-label="Security Notice">
+<div class="info-copy">
+<strong class="warn">Administrator Password Not Set</strong>
+<div class="muted">Anyone on your local network can change settings. Protect your console with a password.</div>
+</div>
+<button id="btn-go-pwd" type="button" class="btn sm">Set Password</button>
+</div>
+<div id="stealth-promo-bar" class="stealth-bar hide" hidden aria-hidden="true" role="region" aria-label="Private Router Mode">
+<div class="info-copy">
+<strong>Bridge mode: main router can see all your devices</strong>
+<div class="muted">Switch to <strong>Private Router Mode</strong> in one click: your main router will only show <strong>one single device (your Client Name, default "Unknown")</strong>, while all phones &amp; PCs stay private with wired Ethernet tracking and per-device speed limits.</div>
+</div>
+<button id="btn-stealth-wisp" type="button" class="btn">Hide Devices</button>
+</div>
+<div id="stealth-active-bar" class="stealth-ok-bar hide" hidden aria-hidden="true">
+<div>
+<span class="pill ok-pill">Private NAT Active</span>
+<span class="muted">Main router sees only one device (your Client Name, default <strong>"Unknown"</strong>) &middot; All secondary devices are hidden behind NAT with full speed control.</span>
+</div>
+</div>
+<template id="tpl-stat">
+<div class="stat">
+<dt></dt>
+<dd></dd>
+</div>
+</template>
+<section id="p-status" role="tabpanel" aria-labelledby="t-status">
+<div class="page-head">
+<div>
+<h2 id="h-status">Network Status</h2>
+<p>Internet, Wi-Fi, connected devices and traffic at a glance</p>
+</div>
+</div>
+<div class="card hero">
+<div class="hero-top">
+<div class="hero-status">
+<div id="st-dot" class="dot" aria-hidden="true"></div>
+<div>
+<div id="st-net" class="hero-title">Checking connection…</div>
+<div class="muted">RTL8196E + RTL8192ER 2x2 MIMO &middot; Console: http://__LOGIN_DOMAIN__/</div>
+</div>
+</div>
+<div id="st-clone-wrap" class="hide" hidden aria-hidden="true">
+<button id="btn-clone-quick" type="button" class="btn sm">Clone PC MAC</button>
+</div>
+</div>
+<div class="topo" aria-label="Network Topology">
+<button type="button" class="topo-node map-node" data-map="internet" aria-pressed="false">
+<div class="topo-tag">Internet</div>
+<div id="topo-up-name" class="topo-name">Main Router / ISP</div>
+<div id="topo-up-sub" class="topo-sub">Checking gateway…</div>
+</button>
+<div class="topo-link" aria-hidden="true">
+<span id="topo-id-tag">ID: "Unknown"</span>
+<div class="topo-line"></div>
+</div>
+<button type="button" class="topo-node center map-node" data-map="router" aria-pressed="true">
+<div class="topo-tag">This Console</div>
+<div class="topo-name">CustomWiFi F6</div>
+<div id="topo-f6-sub" class="topo-sub">http://__LOGIN_DOMAIN__/</div>
+</button>
+<div class="topo-link" aria-hidden="true">
+<span id="topo-lan-tag">Private LAN</span>
+<div class="topo-line"></div>
+</div>
+<button type="button" class="topo-node map-node" data-map="clients" aria-pressed="false">
+<div class="topo-tag">Clients</div>
+<div id="topo-dev-cnt" class="topo-name">0 Devices</div>
+<div id="topo-dev-sub" class="topo-sub">Wired &amp; 2.4 GHz Wi-Fi</div>
+</button>
+</div>
+<div id="map-detail" class="map-detail" role="region" aria-label="Network Map details"></div>
+<dl id="dl-status" class="grid"></dl>
+</div>
+<div class="card">
+<h3>🛡 DNS / Ad-Block</h3>
+<p class="muted mb-sm">Block ads on every device with AdGuard DNS. Current upstream DNS: <strong id="dash-dns">-</strong></p>
+<button id="btn-go-dns" type="button" class="btn">Set Up Ad-Block DNS</button>
+</div>
+<div id="st-wan-card" class="card">
+<h3>Uplink &amp; WAN Session Details</h3>
+<dl id="dl-wan" class="grid"></dl>
+</div>
+<p class="muted">Not available on this firmware: ping test and NTP server settings - the router exposes no endpoint for them, so no fake control is shown.</p>
+</section>
+<section id="p-devices" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-devices">
+<div class="page-head">
+<div>
+<h2 id="h-devices">Connected Devices</h2>
+<p>Rename clients, cap download/upload speeds in Mbps, reserve static IPs, or block access</p>
+</div>
+<div class="inline">
+<button id="btn-export-dev" type="button" class="btn sec sm">Export CSV</button>
+<button id="btn-refresh-dev" type="button" class="btn sec sm">Refresh</button>
+</div>
+</div>
+<div id="dev-bridge-banner" class="info-bar hide" hidden aria-hidden="true">
+<div class="info-copy">
+<strong>Bridge Mode Limitation</strong>
+<div class="muted">In Universal Repeater / AP mode, traffic bypasses NAT so wired Ethernet devices and speed limits are inactive, and your main router sees every client name. Enable <strong>Private Router Mode</strong> (WISP for wireless uplink, Standard WAN Router for a cable in the WAN port) to hide all clients behind this router and unlock speed limits.</div>
+</div>
+<button id="btn-switch-wisp" type="button" class="btn sm">Enable Private WISP Mode</button>
+</div>
+<form id="f-qos" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<div class="toolbar">
+<div class="inline">
+<strong>Online Clients (<span id="dev-count">0</span>)</strong>
+<span id="dev-qos-note" class="muted">&middot; Edit names or pick a speed limit and click Apply Changes</span>
+</div>
+<input id="dev-search" type="text" class="search-in" placeholder="Filter by name, IP, or MAC…" aria-label="Search connected devices" autocapitalize="none" autocorrect="off" spellcheck="false">
+</div>
+<div class="tbl-wrap">
+<table>
+<caption class="sr-only">Connected client devices and bandwidth limits</caption>
+<thead>
+<tr>
+<th scope="col"><button type="button" class="sort-btn" data-sort="name">Device Name &#8597;</button></th>
+<th scope="col"><button type="button" class="sort-btn" data-sort="ip">IP &amp; MAC &#8597;</button></th>
+<th scope="col"><button type="button" class="sort-btn" data-sort="link">Interface &#8597;</button></th>
+<th id="th-spd" scope="col"><button type="button" class="sort-btn" data-sort="speed">Live Down / Up &#8597;</button></th>
+<th id="th-dlim" scope="col">Download Limit</th>
+<th id="th-ulim" scope="col">Upload Limit</th>
+<th scope="col">Actions</th>
+</tr>
+</thead>
+<tbody id="dev-rows">
+<tr>
+<td><span class="skel"></span></td>
+<td><span class="skel"></span></td>
+<td><span class="skel"></span></td>
+<td><span class="skel"></span></td>
+<td><span class="skel"></span></td>
+<td><span class="skel"></span></td>
+<td><span class="skel"></span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="dev-empty" class="empty-state hide" hidden aria-hidden="true">No matching connected devices found.</div>
+<div id="dev-save-wrap" class="inline mt-md">
+<button id="btn-save-qos" type="submit" class="btn">Apply Names &amp; Speed Limits</button>
+<button id="btn-reset-qos" type="button" class="btn sec">Reset Edits</button>
+</div>
+</form>
+<div class="bento-2">
+<div id="blk-card" class="card hide" hidden aria-hidden="true">
+<h3>Blocked Devices</h3>
+<div class="tbl-wrap">
+<table>
+<caption class="sr-only">Blocked MAC addresses</caption>
+<thead>
+<tr><th scope="col">Device</th><th scope="col">MAC Address</th><th scope="col">Action</th></tr>
+</thead>
+<tbody id="blk-rows"></tbody>
+</table>
+</div>
+<div id="blk-empty" class="empty-state hide" hidden aria-hidden="true">No blocked devices.</div>
+</div>
+<form id="f-static" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Static DHCP IP Reservations</h3>
+<p class="muted mb-sm">Pin fixed private LAN IPs so port forwarding and per-device rules never shift.</p>
+<div class="inline-add">
+<div>
+<label for="st-res-ip">IPv4 Address</label>
+<input id="st-res-ip" type="text" inputmode="decimal" placeholder="192.168.2.50" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+</div>
+<div>
+<label for="st-res-mac">MAC Address</label>
+<input id="st-res-mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" maxlength="17" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$">
+</div>
+<div>
+<label for="st-res-name">Device Label</label>
+<input id="st-res-name" type="text" maxlength="32" placeholder="Workstation">
+</div>
+<div>
+<button id="btn-add-static" type="button" class="btn sec w-full">Add</button>
+</div>
+</div>
+<p id="err-static" class="field-err mb-sm" role="alert"></p>
+<div class="tbl-wrap">
+<table>
+<caption class="sr-only">Static IP reservations</caption>
+<thead>
+<tr>
+<th scope="col">Reserved IP</th>
+<th scope="col">MAC Address</th>
+<th scope="col">Device</th>
+<th scope="col">Action</th>
+</tr>
+</thead>
+<tbody id="static-rows"></tbody>
+</table>
+</div>
+<div id="static-empty" class="empty-state">No static IP reservations configured.</div>
+<div class="mt-md">
+<button id="btn-save-static" type="submit" class="btn">Save Reservations</button>
+</div>
+</form>
+</div>
+</section>
+<section id="p-wan" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-wan">
+<div class="page-head">
+<div>
+<h2 id="h-wan">Internet</h2>
+<p>Upstream Internet connection — the main router sees this router under the Client Name below</p>
+</div>
+</div>
+<div class="bento-2">
+<form id="f-wan" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Internet Uplink (WAN)</h3>
+<div class="row">
+<label for="wan-type">Connection Type</label>
+<div class="field-col">
+<select id="wan-type">
+<option value="dhcp">Dynamic IP (DHCP)</option>
+<option value="pppoe">PPPoE (DSL / Fiber Username &amp; Password)</option>
+<option value="static">Static IP</option>
+</select>
+<p class="help">MTU is optimized automatically (1500 for DHCP/Static, 1492 for PPPoE).</p>
+</div>
+</div>
+<div class="row">
+<label for="wan-client-name">Client Name</label>
+<div class="field-col">
+<input id="wan-client-name" type="text" maxlength="32" placeholder="Unknown" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^[A-Za-z0-9](?:[A-Za-z0-9-]{0,30}[A-Za-z0-9])?$">
+<p class="help">Name the main/upstream router shows for this router as a client (DHCP hostname). Default: <strong>Unknown</strong>. Letters, numbers and hyphens only, max 32 characters. Applies after save + reconnect/reboot.</p>
+<p id="err-wan-client-name" class="field-err" role="alert"></p>
+</div>
+</div>
+<div id="wan-pppoe" class="hide" hidden aria-hidden="true">
+<div class="row">
+<label for="wan-user">PPPoE Username</label>
+<div class="field-col">
+<input id="wan-user" type="text" maxlength="128" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+<p id="err-wan-user" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wan-pass">PPPoE Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="wan-pass" type="password" maxlength="128" autocomplete="current-password">
+<button type="button" class="eye-btn" data-eye="wan-pass" aria-pressed="false">Show</button>
+</div>
+</div>
+</div>
+</div>
+<div id="wan-static" class="hide" hidden aria-hidden="true">
+<div class="row">
+<label for="wan-ip">IPv4 Address</label>
+<div class="field-col">
+<input id="wan-ip" type="text" inputmode="decimal" placeholder="192.168.1.10" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-wan-ip" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wan-mask">Subnet Mask</label>
+<div class="field-col">
+<input id="wan-mask" type="text" inputmode="decimal" value="255.255.255.0" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-wan-mask" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wan-gw">Default Gateway</label>
+<div class="field-col">
+<input id="wan-gw" type="text" inputmode="decimal" placeholder="192.168.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-wan-gw" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wan-dns1">Primary DNS</label>
+<div class="field-col">
+<input id="wan-dns1" type="text" inputmode="decimal" placeholder="1.1.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-wan-dns1" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wan-dns2">Secondary DNS</label>
+<div class="field-col">
+<input id="wan-dns2" type="text" inputmode="decimal" placeholder="8.8.8.8" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-wan-dns2" class="field-err" role="alert"></p>
+</div>
+</div>
+</div>
+<div class="row">
+<label for="wan-mac-mode">WAN MAC Identity</label>
+<div class="field-col">
+<select id="wan-mac-mode">
+<option value="default">Default Router Hardware MAC</option>
+<option value="clone">Clone Connected PC MAC</option>
+<option value="manual">Custom MAC Address</option>
+</select>
+<p id="wan-mac-hint" class="help"></p>
+</div>
+</div>
+<div id="wan-mac-manual" class="row hide" hidden aria-hidden="true">
+<label for="wan-mac-val">Custom MAC</label>
+<div class="field-col">
+<input id="wan-mac-val" type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocorrect="off" spellcheck="false" pattern="^([0-9A-Fa-f]{2}[:\-]){5}[0-9A-Fa-f]{2}$">
+<p id="err-wan-mac-val" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-wan" type="submit" class="btn">Save WAN Settings</button>
+</div>
+</form>
+<div>
+<form id="f-nat" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>UPnP &amp; DMZ Host</h3>
+<div class="row">
+<label for="upnp-en">UPnP Port Mapping</label>
+<div class="field-col">
+<label class="sw"><input id="upnp-en" type="checkbox" checked><span></span></label>
+<p class="help">Allows games, calls, and torrents to open NAT ports automatically.</p>
+</div>
+</div>
+<div class="row">
+<label for="dmz-en">DMZ Host</label>
+<div class="field-col">
+<label class="sw"><input id="dmz-en" type="checkbox"><span></span></label>
+</div>
+</div>
+<div id="dmz-ip-row" class="row hide" hidden aria-hidden="true">
+<label for="dmz-ip">DMZ Target IP</label>
+<div class="field-col">
+<input id="dmz-ip" type="text" inputmode="decimal" placeholder="192.168.2.100" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-dmz-ip" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-nat" type="submit" class="btn">Save NAT Settings</button>
+</div>
+</form>
+<form id="f-ddns" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Dynamic DNS <span id="ddns-status" class="pill">Off</span></h3>
+<div class="row">
+<label for="ddns-en">Enable DDNS</label>
+<div class="field-col"><label class="sw"><input id="ddns-en" type="checkbox"><span></span></label></div>
+</div>
+<div id="ddns-fields" class="hide" hidden aria-hidden="true">
+<div class="row">
+<label for="ddns-srv">Provider</label>
+<div class="field-col">
+<select id="ddns-srv">
+<option value="no-ip.com">No-IP (no-ip.com)</option>
+<option value="dyndns.org">DynDNS (dyndns.org)</option>
+<option value="3322.org">PubYun (3322.org)</option>
+<option value="88ip.cn">88IP (88ip.cn)</option>
+</select>
+</div>
+</div>
+<div class="row">
+<label for="ddns-host">Domain</label>
+<div class="field-col"><input id="ddns-host" type="text" maxlength="64" placeholder="myhome.ddns.net" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+</div>
+<div class="row">
+<label for="ddns-user">Username</label>
+<div class="field-col"><input id="ddns-user" type="text" maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+</div>
+<div class="row">
+<label for="ddns-pass">Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="ddns-pass" type="password" maxlength="64" autocomplete="current-password">
+<button type="button" class="eye-btn" data-eye="ddns-pass" aria-pressed="false">Show</button>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-ddns" type="submit" class="btn">Save DDNS</button>
+</div>
+</form>
+</div>
+</div>
+<form id="f-portfwd" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Port Forwarding (Virtual Servers &amp; FTP Private Port)</h3>
+<div class="inline-add">
+<div>
+<label for="pf-tpl">Service Preset</label>
+<select id="pf-tpl">
+<option value="">Custom Ports</option>
+<option value="HTTP|80|80|tcp">HTTP Web (80)</option>
+<option value="HTTPS|443|443|tcp">HTTPS (443)</option>
+<option value="FTP|21|21|tcp">FTP Server (21)</option>
+<option value="FTP-Private|2121|21|tcp">FTP Private Port (2121 &#8594; 21)</option>
+<option value="SSH|22|22|tcp">SSH (22)</option>
+<option value="DNS|53|53|both">DNS (53)</option>
+<option value="RDP|3389|3389|tcp">Remote Desktop (3389)</option>
+</select>
+</div>
+<div>
+<label for="pf-name">Label</label>
+<input id="pf-name" type="text" maxlength="24" placeholder="Web / FTP">
+</div>
+<div>
+<label for="pf-ext">External Port</label>
+<input id="pf-ext" type="number" min="1" max="65535" placeholder="8080">
+</div>
+<div>
+<label for="pf-ip">Internal LAN IP</label>
+<input id="pf-ip" type="text" inputmode="decimal" placeholder="192.168.2.50" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+</div>
+<div>
+<label for="pf-int">Internal Port</label>
+<input id="pf-int" type="number" min="1" max="65535" placeholder="80">
+</div>
+<div>
+<label for="pf-proto">Protocol</label>
+<select id="pf-proto">
+<option value="both">TCP + UDP</option>
+<option value="tcp">TCP</option>
+<option value="udp">UDP</option>
+</select>
+</div>
+<div>
+<button id="btn-add-pf" type="button" class="btn sec w-full">Add Rule</button>
+</div>
+</div>
+<p id="err-pf" class="field-err mb-sm" role="alert"></p>
+<div class="tbl-wrap">
+<table>
+<caption class="sr-only">Port forwarding rules</caption>
+<thead>
+<tr>
+<th scope="col">Service</th>
+<th scope="col">External Port</th>
+<th scope="col">Internal IP</th>
+<th scope="col">Internal Port</th>
+<th scope="col">Protocol</th>
+<th scope="col">Action</th>
+</tr>
+</thead>
+<tbody id="pf-rows"></tbody>
+</table>
+</div>
+<div id="pf-empty" class="empty-state">No port forwarding rules configured.</div>
+<div class="mt-md">
+<button id="btn-save-pf" type="submit" class="btn">Save Port Rules</button>
+</div>
+</form>
+</section>
+<section id="p-wifi" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-wifi">
+<div class="page-head">
+<div>
+<h2 id="h-wifi">Wireless Settings</h2>
+<p>Configure your private 2.4 GHz N300 network, Guest SSID, and WISP / Router uplink</p>
+</div>
+</div>
+<div class="bento-2">
+<form id="f-relay" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Operating Mode &amp; Wireless Uplink <span id="rl-status" class="pill">-</span></h3>
+<div class="row">
+<label for="rl-mode">Router Role</label>
+<div class="field-col">
+<select id="rl-mode">
+<option value="wisp">Private Wireless Router (WISP) — Hides Devices Behind NAT</option>
+<option value="disabled">Standard WAN Router (Ethernet WAN Cable) — Hides Devices Behind NAT</option>
+<option value="client+ap">Universal Repeater (Bridge — Exposes All Devices to Main Router)</option>
+<option value="ap">Wired Access Point (Bridge — Exposes All Devices to Main Router)</option>
+</select>
+<p class="help">Choose <strong>Private Wireless Router (WISP)</strong> or <strong>Standard WAN Router</strong> so your main router only sees one device (your Client Name, default <strong>"Unknown"</strong>) and per-device speed limits work.</p>
+</div>
+</div>
+<div id="rl-up" class="hide" hidden aria-hidden="true">
+<div class="mb-sm">
+<button id="rl-scan-btn" type="button" class="btn sec sm">Scan Nearby Wi-Fi Networks</button>
+</div>
+<div id="rl-scan-tbl" class="tbl-wrap mb-sm hide" hidden aria-hidden="true">
+<table>
+<caption class="sr-only">Nearby Wi-Fi networks</caption>
+<thead>
+<tr><th scope="col">Pick</th><th scope="col">SSID</th><th scope="col">Ch</th><th scope="col">Security</th><th scope="col">Signal</th></tr>
+</thead>
+<tbody id="rl-scan-rows"></tbody>
+</table>
+<div id="rl-scan-empty" class="empty-state hide" hidden aria-hidden="true">No nearby 2.4 GHz networks detected.</div>
+</div>
+<div class="row">
+<label for="rl-ssid">Main Router Wi-Fi</label>
+<div class="field-col">
+<input id="rl-ssid" type="text" maxlength="32" placeholder="Upstream Wi-Fi SSID" autocapitalize="none" autocorrect="off" spellcheck="false">
+<p id="err-rl-ssid" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="rl-pwd">Main Router Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="rl-pwd" type="password" maxlength="64" placeholder="Upstream Wi-Fi password" autocomplete="new-password">
+<button type="button" class="eye-btn" data-eye="rl-pwd" aria-pressed="false">Show</button>
+</div>
+<p id="err-rl-pwd" class="field-err" role="alert"></p>
+</div>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-relay" type="submit" class="btn">Apply Operating Mode &amp; Reboot</button>
+</div>
+</form>
+<form id="f-wifi" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>2.4 GHz Wi-Fi Broadcast <span id="wf-cur" class="pill">-</span></h3>
+<div class="row">
+<label for="wf-en">Enable Radio</label>
+<div class="field-col"><label class="sw"><input id="wf-en" type="checkbox" checked><span></span></label></div>
+</div>
+<div class="row">
+<label for="wf-ssid">Wi-Fi Name (SSID)</label>
+<div class="field-col">
+<input id="wf-ssid" type="text" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<p id="err-wf-ssid" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wf-sec">Security &amp; Cipher</label>
+<div class="field-col">
+<select id="wf-sec">
+<option value="wpa2-psk">WPA2-PSK (AES — Recommended)</option>
+<option value="wpa&amp;wpa2">WPA / WPA2-PSK Mixed (TKIP + AES)</option>
+<option value="wpa-psk">WPA-PSK (TKIP / AES)</option>
+<option value="none">Open (No Encryption)</option>
+</select>
+</div>
+</div>
+<div id="wf-pwd-row" class="row">
+<label for="wf-pwd">Wi-Fi Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="wf-pwd" type="password" minlength="8" maxlength="63" autocomplete="new-password">
+<button type="button" class="eye-btn" data-eye="wf-pwd" aria-pressed="false">Show</button>
+</div>
+<p id="err-wf-pwd" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="wf-hide">Hide SSID</label>
+<div class="field-col"><label class="sw"><input id="wf-hide" type="checkbox"><span></span></label></div>
+</div>
+<div class="row">
+<label for="wf-iso">AP Client Isolation</label>
+<div class="field-col">
+<label class="sw"><input id="wf-iso" type="checkbox"><span></span></label>
+<p class="help">Blocks wireless clients from probing each other directly.</p>
+</div>
+</div>
+<div class="row">
+<label for="wf-mode">802.11 Mode</label>
+<div class="field-col">
+<select id="wf-mode">
+<option value="bgn">802.11b/g/n Mixed (300 Mbps)</option>
+<option value="bg">802.11b/g Legacy</option>
+<option value="g">802.11g Only</option>
+<option value="b">802.11b Only</option>
+</select>
+</div>
+</div>
+<div id="wf-ch-row" class="row">
+<label for="wf-ch">Channel</label>
+<div class="field-col">
+<select id="wf-ch" disabled>
+<option value="auto">Auto</option>
+<option value="1">Channel 1 (2412 MHz)</option>
+<option value="2">Channel 2 (2417 MHz)</option>
+<option value="3">Channel 3 (2422 MHz)</option>
+<option value="4">Channel 4 (2427 MHz)</option>
+<option value="5">Channel 5 (2432 MHz)</option>
+<option value="6">Channel 6 (2437 MHz)</option>
+<option value="7">Channel 7 (2442 MHz)</option>
+<option value="8">Channel 8 (2447 MHz)</option>
+<option value="9">Channel 9 (2452 MHz)</option>
+<option value="10">Channel 10 (2457 MHz)</option>
+<option value="11">Channel 11 (2462 MHz)</option>
+<option value="12">Channel 12 (2467 MHz)</option>
+<option value="13">Channel 13 (2472 MHz)</option>
+</select>
+</div>
+</div>
+<div id="wf-bw-row" class="row">
+<label for="wf-bw">Channel Width</label>
+<div class="field-col">
+<select id="wf-bw">
+<option value="Auto">20 / 40 MHz Auto</option>
+<option value="20">20 MHz (Best Coexistence)</option>
+<option value="40">40 MHz (Max Throughput)</option>
+</select>
+</div>
+</div>
+<p id="wf-relay-hint" class="muted mb-sm hide" hidden aria-hidden="true">Channel and width automatically lock to your upstream Wi-Fi in WISP / Repeater mode.</p>
+<div class="row">
+<label for="wf-pwr">Transmit Power</label>
+<div class="field-col">
+<select id="wf-pwr">
+<option value="high">High (Full 4-Antenna Coverage)</option>
+<option value="medium">Medium (Balanced)</option>
+<option value="low">Low (Single Room)</option>
+</select>
+</div>
+</div>
+<div class="row">
+<label id="sec-wps" for="wps-en">WPS Pairing</label>
+<div class="field-col">
+<div class="inline">
+<label class="sw"><input id="wps-en" type="checkbox"><span></span></label>
+<button id="btn-wps-pbc" type="button" class="btn sec sm">Start WPS Push-Button</button>
+<span id="wps-pin" class="mono"></span>
+</div>
+</div>
+</div>
+<hr class="divider">
+<h3 id="sec-schedule">Wi-Fi Radio Off-Schedule</h3>
+<div class="row">
+<label for="wsch-en">Scheduled Quiet Hours</label>
+<div class="field-col"><label class="sw"><input id="wsch-en" type="checkbox"><span></span></label></div>
+</div>
+<div id="wsch-fields" class="hide" hidden aria-hidden="true">
+<div class="row">
+<label for="wsch-start">Turn Radio Off</label>
+<div class="field-col">
+<div class="time-range">
+<input id="wsch-start" type="text" maxlength="5" value="00:00" placeholder="00:00" aria-label="Wi-Fi off start">
+<span>to</span>
+<input id="wsch-end" type="text" maxlength="5" value="07:00" placeholder="07:00" aria-label="Wi-Fi off end">
+</div>
+</div>
+</div>
+<div class="row">
+<label>Active Days</label>
+<div class="field-col">
+<div class="days-grid" id="wsch-days">
+<label class="day-chip"><input type="checkbox" data-wday="1" checked>Mon</label>
+<label class="day-chip"><input type="checkbox" data-wday="2" checked>Tue</label>
+<label class="day-chip"><input type="checkbox" data-wday="3" checked>Wed</label>
+<label class="day-chip"><input type="checkbox" data-wday="4" checked>Thu</label>
+<label class="day-chip"><input type="checkbox" data-wday="5" checked>Fri</label>
+<label class="day-chip"><input type="checkbox" data-wday="6" checked>Sat</label>
+<label class="day-chip"><input type="checkbox" data-wday="7" checked>Sun</label>
+</div>
+</div>
+</div>
+</div>
+<hr class="divider">
+<h3 id="sec-guest">Guest Wi-Fi Network (VAP)</h3>
+<div class="row">
+<label for="gv-en">Enable Guest SSID</label>
+<div class="field-col"><label class="sw"><input id="gv-en" type="checkbox"><span></span></label></div>
+</div>
+<div id="gv-fields" class="hide" hidden aria-hidden="true">
+<div class="row">
+<label for="gv-ssid">Guest SSID</label>
+<div class="field-col">
+<input id="gv-ssid" type="text" maxlength="32" placeholder="CustomWiFi_Guest" autocapitalize="none" autocorrect="off" spellcheck="false">
+<p id="err-gv-ssid" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="gv-pwd">Guest Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="gv-pwd" type="password" maxlength="63" placeholder="Blank for open, or 8–63 chars" autocomplete="new-password">
+<button type="button" class="eye-btn" data-eye="gv-pwd" aria-pressed="false">Show</button>
+</div>
+<p id="err-gv-pwd" class="field-err" role="alert"></p>
+</div>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-wifi" type="submit" class="btn">Save Wireless Settings</button>
+</div>
+</form>
+</div>
+</section>
+<section id="p-system" class="hide" hidden aria-hidden="true" role="tabpanel" aria-labelledby="t-system">
+<div class="page-head">
+<div>
+<h2 id="h-system">System Tools</h2>
+<p>Private subnet DHCP, administrator password, firewall, parental schedules, syslog, and firmware</p>
+</div>
+</div>
+<div class="bento-2">
+<form id="f-dns" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>🛡 DNS / Ad-Block</h3>
+<p class="muted mb-sm">Current DNS: <strong id="dns-current">Loading…</strong></p>
+<p class="muted mb-sm">Pick a preset or type your own. <strong>DHCP clients get this DNS automatically</strong> — reconnect Wi-Fi after saving. AdGuard blocks ads &amp; trackers network-wide (in-app YouTube/Facebook ads cannot be blocked by DNS).</p>
+<div id="dns-bridge-warn" class="warn-bar hide" hidden aria-hidden="true"><div class="info-copy"><strong class="warn">Bridge / AP mode</strong><div class="muted">In this mode your main router hands out DNS, so saving here only applies after switching to Private Router Mode (Hide Devices). For ad-blocking now, set AdGuard DNS on the main router too.</div></div></div>
+<div class="inline mb-sm">
+<button type="button" class="btn sm dns-preset" data-dns="94.140.14.14|94.140.15.15">AdGuard (Ad-Block)</button>
+<button type="button" class="btn sec sm dns-preset" data-dns="94.140.14.15|94.140.15.16">AdGuard Family</button>
+<button type="button" class="btn sec sm dns-preset" data-dns="1.1.1.1|1.0.0.1">Cloudflare</button>
+<button type="button" class="btn sec sm dns-preset" data-dns="8.8.8.8|8.8.4.4">Google</button>
+<button type="button" class="btn sec sm dns-preset" data-dns="|">Auto (ISP)</button>
+<button type="button" class="btn sec sm" id="btn-dns-custom">Custom</button>
+</div>
+<div class="row">
+<label for="dns1">Primary DNS</label>
+<div class="field-col">
+<input id="dns1" type="text" inputmode="decimal" placeholder="94.140.14.14">
+<p id="err-dns1" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="dns2">Secondary DNS</label>
+<div class="field-col">
+<input id="dns2" type="text" inputmode="decimal" placeholder="94.140.15.15">
+<p id="err-dns2" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-dns" type="submit" class="btn">Save DNS</button>
+</div>
+</form>
+<form id="f-lan" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Private LAN &amp; DHCP Server</h3>
+<p class="muted mb-sm">Factory default: WAN static <strong>192.168.0.2</strong> via main router 192.168.0.1, private LAN <strong>192.168.1.1</strong> with NAT on — LAN clients stay hidden on the main router so http://__LOGIN_DOMAIN__/ never conflicts.</p>
+<div class="row">
+<label for="lan-ip">Router LAN IP</label>
+<div class="field-col">
+<input id="lan-ip" type="text" inputmode="decimal" value="192.168.1.1" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-lan-ip" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="lan-mask">Subnet Mask</label>
+<div class="field-col">
+<input id="lan-mask" type="text" inputmode="decimal" value="255.255.255.0" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-lan-mask" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="lan-dhcp">DHCP Server</label>
+<div class="field-col"><label class="sw"><input id="lan-dhcp" type="checkbox" checked><span></span></label></div>
+</div>
+<div class="row">
+<label for="lan-start">Pool Start IP</label>
+<div class="field-col">
+<input id="lan-start" type="text" inputmode="decimal" value="192.168.1.100" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-lan-start" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="lan-end">Pool End IP</label>
+<div class="field-col">
+<input id="lan-end" type="text" inputmode="decimal" value="192.168.1.249" pattern="^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$">
+<p id="err-lan-end" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="lan-dns1">Primary DNS</label>
+<div class="field-col">
+<input id="lan-dns1" type="text" inputmode="decimal" value="94.140.14.14" placeholder="94.140.14.14">
+<p id="err-lan-dns1" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="lan-dns2">Secondary DNS</label>
+<div class="field-col">
+<input id="lan-dns2" type="text" inputmode="decimal" value="94.140.15.15" placeholder="94.140.15.15">
+<p id="err-lan-dns2" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-lan" type="submit" class="btn">Save LAN &amp; Reboot</button>
+</div>
+</form>
+<div>
+<form id="f-pwd" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Administrator Password</h3>
+<p id="sys-nopwd-warn" class="warn mb-sm hide" hidden aria-hidden="true">No password is currently set.</p>
+<div id="sys-old-row" class="row hide" hidden aria-hidden="true">
+<label for="sys-old-pwd">Current Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="sys-old-pwd" type="password" maxlength="32" autocomplete="current-password">
+<button type="button" class="eye-btn" data-eye="sys-old-pwd" aria-pressed="false">Show</button>
+</div>
+<p id="err-sys-old-pwd" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="sys-new-pwd">New Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="sys-new-pwd" type="password" minlength="4" maxlength="32" placeholder="4–32 characters" autocomplete="new-password">
+<button type="button" class="eye-btn" data-eye="sys-new-pwd" aria-pressed="false">Show</button>
+</div>
+<p id="err-sys-new-pwd" class="field-err" role="alert"></p>
+</div>
+</div>
+<div class="row">
+<label for="sys-cfm-pwd">Confirm Password</label>
+<div class="field-col">
+<div class="pwd-wrap">
+<input id="sys-cfm-pwd" type="password" minlength="4" maxlength="32" placeholder="Repeat password" autocomplete="new-password">
+<button type="button" class="eye-btn" data-eye="sys-cfm-pwd" aria-pressed="false">Show</button>
+</div>
+<p id="err-sys-cfm-pwd" class="field-err" role="alert"></p>
+</div>
+</div>
+<p class="help">Remote WAN web administration is permanently disabled for security.</p>
+<div class="mt-md">
+<button id="btn-save-pwd" type="submit" class="btn">Update Password</button>
+</div>
+</form>
+<form id="f-fw" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Firewall &amp; Wireless/LAN MAC Filtering</h3>
+<div class="row">
+<label for="fw-ping">Block WAN Ping</label>
+<div class="field-col">
+<label class="sw"><input id="fw-ping" type="checkbox" checked><span></span></label>
+<p class="help">Stealths the WAN IP against external ICMP ping sweeps.</p>
+</div>
+</div>
+<div class="row">
+<label for="mac-mode">MAC Filter Policy</label>
+<div class="field-col">
+<select id="mac-mode">
+<option value="deny">Blacklist (Block Listed MAC Addresses)</option>
+<option value="pass">Whitelist (Allow Only Approved MAC Addresses)</option>
+</select>
+</div>
+</div>
+<div class="inline-add">
+<div>
+<label for="mf-mac">MAC Address</label>
+<input id="mf-mac" type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" autocapitalize="none" autocorrect="off" spellcheck="false">
+</div>
+<div>
+<label for="mf-rem">Device Note</label>
+<input id="mf-rem" type="text" maxlength="32" placeholder="Guest / IoT">
+</div>
+<div>
+<button id="btn-add-mf" type="button" class="btn sec w-full">Add MAC</button>
+</div>
+</div>
+<div id="mf-import-wrap" class="mb-sm hide" hidden aria-hidden="true">
+<button id="btn-mf-import" type="button" class="btn sec sm">Import All Online Devices to Whitelist</button>
+</div>
+<p id="err-mf" class="field-err mb-sm" role="alert"></p>
+<div class="tbl-wrap">
+<table>
+<caption class="sr-only">MAC filter rules</caption>
+<thead><tr><th scope="col">MAC Address</th><th scope="col">Note</th><th scope="col">Action</th></tr></thead>
+<tbody id="mac-rows"></tbody>
+</table>
+</div>
+<div id="mac-empty" class="empty-state">No MAC addresses in current filter list.</div>
+<div class="mt-md">
+<button id="btn-save-fw" type="submit" class="btn">Save Firewall &amp; MAC Filter</button>
+</div>
+</form>
+</div>
+</div>
+<div class="bento-2">
+<form id="f-parent" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Time-Based Access &amp; Domain Filtering</h3>
+<div class="row">
+<label for="pc-start">Allowed Hours</label>
+<div class="field-col">
+<div class="time-range">
+<input id="pc-start" type="text" maxlength="5" value="18:00" aria-label="Allowed start time">
+<span>to</span>
+<input id="pc-end" type="text" maxlength="5" value="22:00" aria-label="Allowed end time">
+</div>
+</div>
+</div>
+<div class="row">
+<label>Allowed Days</label>
+<div class="field-col">
+<div class="days-grid" id="pc-days">
+<label class="day-chip"><input type="checkbox" data-pday="1" checked>Mon</label>
+<label class="day-chip"><input type="checkbox" data-pday="2" checked>Tue</label>
+<label class="day-chip"><input type="checkbox" data-pday="3" checked>Wed</label>
+<label class="day-chip"><input type="checkbox" data-pday="4" checked>Thu</label>
+<label class="day-chip"><input type="checkbox" data-pday="5" checked>Fri</label>
+<label class="day-chip"><input type="checkbox" data-pday="6" checked>Sat</label>
+<label class="day-chip"><input type="checkbox" data-pday="7" checked>Sun</label>
+</div>
+</div>
+</div>
+<div class="row">
+<label for="pc-url-mode">Domain Filter</label>
+<div class="field-col">
+<select id="pc-url-mode">
+<option value="disable">Disabled (Time Schedule Only)</option>
+<option value="deny">Block Listed Domains (Blacklist)</option>
+<option value="pass">Allow Listed Domains Only (Whitelist)</option>
+</select>
+</div>
+</div>
+<div id="pc-url-wrap" class="hide" hidden aria-hidden="true">
+<div class="inline-add">
+<div>
+<label for="pc-url-in">Domain Keyword (up to 32)</label>
+<input id="pc-url-in" type="text" maxlength="64" placeholder="example.com" autocapitalize="none" autocorrect="off" spellcheck="false">
+</div>
+<div>
+<button id="btn-add-url" type="button" class="btn sec w-full">Add Domain</button>
+</div>
+</div>
+<p id="err-pc-url" class="field-err mb-sm" role="alert"></p>
+<div class="tbl-wrap mb-sm">
+<table>
+<caption class="sr-only">Filtered domain keywords</caption>
+<thead><tr><th scope="col">#</th><th scope="col">Domain / Keyword</th><th scope="col">Action</th></tr></thead>
+<tbody id="url-rows"></tbody>
+</table>
+</div>
+<div id="url-empty" class="empty-state mb-sm">No domain keywords added yet.</div>
+</div>
+<div class="tbl-wrap">
+<table>
+<caption class="sr-only">Devices available for time and domain access control</caption>
+<thead>
+<tr><th scope="col">Device</th><th scope="col">IP</th><th scope="col">MAC</th><th scope="col">Enforce</th></tr>
+</thead>
+<tbody id="pc-rows"></tbody>
+</table>
+</div>
+<div id="pc-empty" class="empty-state">No client devices recorded yet.</div>
+<div class="mt-md">
+<button id="btn-save-parent" type="submit" class="btn">Save Access Control</button>
+</div>
+</form>
+<form id="f-time" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Time Zone &amp; Maintenance <span id="sys-clock" class="pill">--:--</span></h3>
+<div class="row">
+<label for="tz-sel">Time Zone</label>
+<div class="field-col">
+<select id="tz-sel">
+<option value="16">UTC-12:00 Baker Island</option>
+<option value="20">UTC-08:00 Pacific Time (US)</option>
+<option value="23">UTC-05:00 Eastern Time (US)</option>
+<option value="28">UTC+00:00 London / UTC</option>
+<option value="31">UTC+01:00 Berlin / Paris</option>
+<option value="38">UTC+03:00 Riyadh / Moscow</option>
+<option value="44">UTC+05:00 Karachi / Tashkent</option>
+<option value="45">UTC+05:30 New Delhi / Mumbai</option>
+<option value="47" selected>UTC+06:00 Dhaka / Astana</option>
+<option value="49">UTC+07:00 Bangkok / Jakarta</option>
+<option value="50">UTC+08:00 Singapore / Beijing</option>
+<option value="53">UTC+09:00 Tokyo / Seoul</option>
+<option value="56">UTC+10:00 Sydney</option>
+<option value="59">UTC+12:00 Auckland</option>
+</select>
+</div>
+</div>
+<div class="row">
+<label for="sched-reboot">Nightly Auto-Maintenance</label>
+<div class="field-col">
+<label class="sw"><input id="sched-reboot" type="checkbox" checked><span></span></label>
+<p class="help">Factory default ON: reboots automatically around 04:00 AM (Dhaka) only when network traffic is idle — clears DHCP lease-table hangs.</p>
+</div>
+</div>
+<div class="mt-md">
+<button id="btn-save-time" type="submit" class="btn">Save Time &amp; Schedule</button>
+</div>
+</form>
+</div>
+<div class="bento-2">
+<div id="sec-syslog" class="card">
+<h3>Live System Log</h3>
+<div class="inline">
+<button id="btn-load-log" type="button" class="btn sec sm">Load / Refresh Syslog</button>
+<a class="btn sec sm" href="/cgi-bin/DownloadSyslog/RouterSystem.log" download="RouterSystem.log">Download .log</a>
+</div>
+<pre id="syslog-out" class="code-pre" aria-live="polite">Click "Load / Refresh Syslog" to inspect live eCos kernel, Wi-Fi, and DHCP events.</pre>
+</div>
+<form id="f-fw-upg" class="card" novalidate>
+<input type="hidden" name="csrf_token" value="">
+<h3>Firmware, Backup &amp; Reset</h3>
+<p class="muted mb-sm">Base eCos: <strong id="sys-ver">-</strong> &middot; 1 MiB H25S80 SPI Flash (748 / 928 KiB used)</p>
+<div class="row">
+<label for="fw-file">Firmware (.bin)</label>
+<div class="field-col"><input id="fw-file" type="file" accept=".bin"></div>
+</div>
+<div class="row">
+<label for="cfg-file">Config (.cfg)</label>
+<div class="field-col"><input id="cfg-file" type="file" accept=".cfg"></div>
+</div>
+<div id="fw-progress" class="prog-wrap hide" hidden aria-hidden="true" role="region" aria-live="polite">
+<strong class="warn">DO NOT UNPLUG POWER OR ETHERNET</strong>
+<progress id="fw-prog-bar" class="prog-native" max="100" value="0"></progress>
+<div id="fw-prog-txt" class="muted">Uploading firmware…</div>
+</div>
+<div class="inline mt-md">
+<button id="btn-upg" type="button" class="btn danger">Flash Firmware</button>
+<button id="btn-restore-cfg" type="button" class="btn sec">Restore Config</button>
+<a class="btn sec" href="/cgi-bin/DownloadCfg/RouterCfm.cfg" download="RouterCfm.cfg">Backup Config</a>
+<button id="btn-reboot" type="button" class="btn sec">Reboot</button>
+<button id="btn-reset" type="button" class="btn danger">Factory Reset</button>
+</div>
+</form>
+</div>
+</section>
+</div>
+<footer>
+<span>Tenda F6 · N300 &middot; Console: <a href="http://__LOGIN_DOMAIN__/">http://__LOGIN_DOMAIN__/</a></span>
+<span>Created by Ruhul Amin Bokshi</span>
+</footer>
+</main>
+</div>
+<div id="modal-confirm" class="modal-backdrop hide" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div class="modal-box">
+<h2 id="modal-title">Confirm Action</h2>
+<p id="modal-msg"></p>
+<div id="modal-type-wrap" class="hide" hidden aria-hidden="true">
+<label for="modal-type-in" id="modal-type-lbl" class="muted"></label>
+<input id="modal-type-in" type="text" class="mt-sm w-full" autocapitalize="characters" autocorrect="off" spellcheck="false">
+</div>
+<div class="modal-actions">
+<button id="modal-cancel" type="button" class="btn sec">Cancel</button>
+<button id="modal-ok" type="button" class="btn danger">Confirm</button>
+</div>
+</div>
+</div>
+<div id="toast" class="toast hide" hidden aria-hidden="true" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="./crypto.js?v=240" defer></script>
+<script src="./app.js?v=240" defer></script>
+<script>
+// Mock preview only — no router calls.
+document.querySelectorAll('section[id^="p-"],div[id^="p-"]').forEach((s,i)=>{if(s.id!=="p-status")s.classList.add("hide")});
+function show(id){document.querySelectorAll('[id^="p-"]').forEach(s=>s.classList.toggle("hide",s.id!==id));
+document.querySelectorAll("nav button[aria-controls]").forEach(b=>{const on=b.getAttribute("aria-controls")===id;b.classList.toggle("active",on);b.setAttribute("aria-selected",on)})}
+document.querySelectorAll("nav button[aria-controls]").forEach(b=>b.onclick=()=>show(b.getAttribute("aria-controls")));
+document.querySelectorAll(".nav-goto").forEach(b=>b.onclick=()=>show("p-"+b.dataset.tab));
+const fills={"hdr-mode":"WISP","hdr-mode-mob":"WISP"};
+for(const k in fills){const e=document.getElementById(k);if(e)e.textContent=fills[k]}
+document.querySelectorAll(".skel").forEach(e=>{e.classList.remove("skel");e.textContent="—"});
+document.querySelectorAll("[id*=theme]").forEach(b=>b.onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"":"dark"});
+const cn=document.querySelector('[id*="client" i] input,[id*="hostname" i]');if(cn&&!cn.value)cn.placeholder="Unknown";
+</script></body>
+</html>
+
+</html>
+
+</html>

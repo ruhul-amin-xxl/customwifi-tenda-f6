@@ -5,6 +5,23 @@
 
 ---
 
+## What's new in v3.0.0
+
+- **Classic Linksys-style UI, approved preview in firmware:** purple `#6666cc` + black tabs, grey status sidebar, purple Save footer — clear and beautiful on phone and PC, mobile sticky two-row nav with every section reachable, no clipping.
+- **9 sections:** Network Map, Internet/WISP, Wireless, DNS/Ad-Block, Guest, Devices/QoS + DHCP, NAT/DDNS, Security/Parental, System Tools.
+- **Client Name:** set the name the upstream router sees for this router as a client — custom name, **default "Unknown"**, with live "Upstream router will see" preview. Clients behind it stay hidden (private WISP).
+- **DNS/Ad-Block** in the main nav, **night mode**, DNS upstream forward port 5353 included.
+- Firmware: `out/tenda-f6-minimal-os-v3.0.0.bin` (752 KiB, SHA-256 `b85d0e05ed75024d806c8ef41a391e47eeb3d8368333f67db440d0540b890528`) + TFTP variant. Tests 41 OK.
+- **Hardware warning:** only for the old Tenda F6 (RTL8196E + RTL8192ER, 1 MiB flash, stock family V12.01.01.xx, correct stock V12.01.01.63). **Never flash the F6 V5.0 V12.02.02.77 file** — different chip. See [FLASHING.md](FLASHING.md).
+
+| Network Map | Internet / Client Name | DNS/Ad-Block (Night) |
+|---|---|---|
+| ![Network Map](docs/screenshots/v300-network-map.png) | ![Internet Client Name](docs/screenshots/v300-internet-client-name.png) | ![DNS night](docs/screenshots/v300-dns-night.png) |
+
+| Mobile | Internet | Night Mode |
+|---|---|---|
+| ![Mobile](docs/screenshots/v300-mobile.png) | ![Internet](docs/screenshots/v300-internet.png) | ![Night](docs/screenshots/v300-night-mode.png) |
+
 ## What's new in v1.5.0
 
 - **Standard router layout (web UI):** full-height navy sidebar with the pages you expect on a normal router — Status, Internet, Wireless, LAN, DHCP Server, Connected Devices, Port Forwarding, Parental Controls, Security, System Tools — flat white cards, blue accent, night mode, and the bridge-mode warning with a one-tap **Hide Devices** button on the dashboard. Every v1.4.x feature kept, still inside the ROMFS budget. Firmware: `out/tenda-f6-minimal-os-v1.5.0.bin`.

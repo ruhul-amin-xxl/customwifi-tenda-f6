@@ -128,7 +128,7 @@ def make_handler(romfs: Dict[str, bytes]):
         "wanType": "dhcp",
         "wanPPPoEUser": "",
         "wanPPPoEPwd": "",
-        "wanMTU": "1492",
+        "wanMTU": "1492", "wanHostName": "Unknown",
         "wifiEn": "true",
         "wifiSSID": "TendaF6_Minimal",
         "wifiSecurityMode": "wpa2-psk",
@@ -142,7 +142,7 @@ def make_handler(romfs: Dict[str, bytes]):
         "dhcpEn": "true",
         "lanDhcpStartIP": "192.168.0.100",
         "lanDhcpEndIP": "192.168.0.200",
-        "lanDns1": "1.1.1.1",
+        "lanDns1": "1.1.1.1", "wanDns1": "", "wanDns2": "",
         "lanDns2": "8.8.8.8",
         "qosLimits": {"AA:BB:CC:DD:EE:FF": ("38528", "38528"), "11:22:33:44:55:66": ("512", "128")},
     }
@@ -198,10 +198,10 @@ def make_handler(romfs: Dict[str, bytes]):
                     "wanBasicCfg": {
                         "wanType": state["wanType"], "wanPPPoEUser": state["wanPPPoEUser"],
                         "wanPPPoEPwd": state["wanPPPoEPwd"], "wanIP": "", "wanMask": "255.255.255.0",
-                        "wanGateway": "", "wanDns1": "", "wanDns2": "",
+                        "wanGateway": "", "wanDns1": state["wanDns1"], "wanDns2": state["wanDns2"],
                     },
                     "wanAdvCfg": {
-                        "wanMTU": state["wanMTU"], "macClone": "default",
+                        "wanMTU": state["wanMTU"], "wanHostName": state["wanHostName"], "macClone": "default",
                         "macRouter": "D8:32:14:00:11:22", "macHost": "AA:BB:CC:DD:EE:FF",
                         "macCurrentWan": "D8:32:14:00:11:22", "wanSpeed": "auto",
                     },
@@ -305,6 +305,10 @@ def make_handler(romfs: Dict[str, bytes]):
                 state["wanType"] = form.get("wanType", state["wanType"])
                 state["wanPPPoEUser"] = form.get("wanPPPoEUser", "")
                 state["wanPPPoEPwd"] = form.get("wanPPPoEPwd", "")
+                state["wanDns1"] = form.get("wanDns1", "")
+                state["wanDns2"] = form.get("wanDns2", "")
+                if form.get("wanHostName"):
+                    state["wanHostName"] = form["wanHostName"]
                 return self._send_json({"errCode": "0"})
             if p == "/goform/setWifi":
                 for k in ["wifiEn", "wifiSSID", "wifiSecurityMode", "wifiPwd", "multiWifiEnable", "multiWifiSSID", "multiWifiPwd"]:
@@ -316,6 +320,8 @@ def make_handler(romfs: Dict[str, bytes]):
                     return self._send_json({"errCode": ""})
                 if form.get("module1") == "wanAdvCfg" and "wanMTU" in form:
                     state["wanMTU"] = form["wanMTU"]
+                if form.get("module1") == "wanAdvCfg" and form.get("wanHostName"):
+                    state["wanHostName"] = form["wanHostName"]
                 if form.get("module1") == "lanCfg":
                     for k in ["lanIP", "lanMask", "dhcpEn", "lanDhcpStartIP", "lanDhcpEndIP", "lanDns1", "lanDns2"]:
                         if k in form:

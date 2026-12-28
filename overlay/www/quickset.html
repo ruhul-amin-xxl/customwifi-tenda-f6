@@ -3,26 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#070b14">
 <meta name="format-detection" content="telephone=no">
 <title>Setup Wizard — CustomWiFi Tenda F6 Minimal OS</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" href="./icon.png">
 <link rel="shortcut icon" href="./favicon.ico">
-<link rel="stylesheet" href="./style.css?v=150">
+<link rel="stylesheet" href="./style.css?v=300">
 </head>
 <body class="login-page">
 <main class="wrap">
 <div class="card hero">
 <div class="page-head">
 <div>
-<h1>CustomWiFi Quick Setup Wizard</h1>
+<h1>Quick Setup</h1>
 <p>Configure operating mode (Router / WISP / Repeater / AP), WAN connection, and 2.4 GHz Wi-Fi in one step</p>
 </div>
 <a href="./index.html" class="btn sec sm">Skip to Full Console</a>
 </div>
+<div class="wiz-steps" aria-label="Quick Setup progress"><span class="wiz-step active" data-step="1">1. Internet</span><span class="wiz-step" data-step="2">2. Wireless</span><span class="wiz-step" data-step="3">3. Summary</span></div>
 <form id="f-wiz" novalidate>
+<div class="wiz-page" data-page="1">
 <h3>1. Operating Mode</h3>
 <div class="row">
 <label for="wz-mode">Router Role</label>
@@ -82,7 +84,8 @@
 <div class="field-col"><input id="wz-up-pwd" type="password" maxlength="64"></div>
 </div>
 </div>
-<hr class="divider">
+</div>
+<div class="wiz-page hide" data-page="2" hidden>
 <h3>2. Your Local 2.4 GHz Wi-Fi &amp; Console Password</h3>
 <div class="row">
 <label for="wz-ssid">Local Wi-Fi Name (SSID)</label>
@@ -96,9 +99,11 @@
 <label for="wz-apwd">Console Admin Password</label>
 <div class="field-col"><input id="wz-apwd" type="password" maxlength="32" placeholder="Optional (4–32 chars, blank keeps current)"></div>
 </div>
+</div>
+<div class="wiz-page hide" data-page="3" hidden><h3>3. Summary</h3><div id="wz-summary" class="map-detail"></div><p class="muted">Click Finish to save the settings. The router will restart to apply them.</p></div>
 <p id="wz-msg" class="err mb-sm" role="alert"></p>
 <div class="inline mt-md">
-<button id="wz-save" type="submit" class="btn">Complete Setup &amp; Apply</button>
+<button id="wz-back" type="button" class="btn sec hide" hidden>Back</button><button id="wz-next" type="button" class="btn">Next</button><button id="wz-save" type="submit" class="btn hide" hidden>Finish</button>
 <a href="./index.html" class="btn sec">Return to Console</a>
 </div>
 </form>
@@ -108,7 +113,7 @@
 <span>Created by Ruhul Amin Bokshi</span>
 </footer>
 </main>
-<script src="./crypto.js?v=150"></script>
+<script src="./crypto.js?v=300"></script>
 <script>
 (function () {
 function $(id) { return document.getElementById(id); }
@@ -255,6 +260,11 @@ nextRelay();
 };
 applyRelayOrFinish();
 };
+var wizPage=1;
+function wizShow(n){wizPage=n;document.querySelectorAll(".wiz-page").forEach(function(el){hide(el,+el.dataset.page!==n);});document.querySelectorAll(".wiz-step").forEach(function(el){el.classList.toggle("active",+el.dataset.step===n);el.classList.toggle("done",+el.dataset.step<n);});hide($("wz-back"),n===1);hide($("wz-next"),n===3);hide($("wz-save"),n!==3);if(n===3){var m=$("wz-mode");$("wz-summary").textContent="Mode: "+m.options[m.selectedIndex].text+" | Wi-Fi: "+($("wz-ssid").value||"-")+" | Security: "+($("wz-wpwd").value?"WPA/WPA2":"Open");}}
+$("wz-next").onclick=function(){var msg=$("wz-msg");msg.textContent="";var mode=$("wz-mode").value;if(wizPage===1&&(mode==="wisp"||mode==="client+ap")&&!$("wz-up-ssid").value.trim()){msg.textContent="Please scan and select your main router Wi-Fi, or enter its SSID.";return;}if(wizPage===2){if(!$("wz-ssid").value.trim()){msg.textContent="Please enter a Wi-Fi name (SSID).";return;}if($("wz-wpwd").value&&$("wz-wpwd").value.length<8){msg.textContent="Wi-Fi password must be 8-63 characters.";return;}}wizShow(Math.min(3,wizPage+1));};
+$("wz-back").onclick=function(){$("wz-msg").textContent="";wizShow(Math.max(1,wizPage-1));};
+wizShow(1);
 syncUi();
 })();
 </script>

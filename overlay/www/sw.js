@@ -1,4 +1,4 @@
-var CACHE_NAME = "tenda-f6-shell-v150";
+var CACHE_NAME = "tenda-f6-shell-v300";
 var SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -8,7 +8,6 @@ var SHELL_ASSETS = [
   "/app.js",
   "/manifest.json",
   "/icon.png",
-  "/icon-512.png",
   "/favicon.ico"
 ];
 self.addEventListener("install", function (ev) {

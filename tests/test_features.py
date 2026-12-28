@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v1.5.0 feature-complete UI tests: Feature Hub, control wiring, endpoints.
+"""v1.7.0 Mercusys-core lean UI tests: Basic/Advanced, control wiring, endpoints.
 
 Static checks only: every listed control must exist in index.html, every
 endpoint must be referenced by app.js/index.html, and every hub tile must
@@ -29,44 +29,20 @@ class TestFeatureHub(unittest.TestCase):
         cls.app = read("app.js")
         cls.ids = set(re.findall(r'id="([^"]+)"', cls.index))
 
-    def test_hub_shell_present(self):
-        for el in ("feature-hub", "hub-search", "hub-grid", "hub-empty"):
+    def test_mercusys_shell_present(self):
+        for el in ("mode-basic", "mode-advanced"):
             self.assertIn(el, self.ids)
-        self.assertIn("All Settings", self.index)
-        self.assertIn("renderHub", self.app)
+        for label in ("Basic", "Advanced", "Network Map", "Guest Network", "NAT Forwarding", "Operating Mode", "Access Control", "DDNS"):
+            self.assertIn(label, self.index)
+        self.assertIn("setMode", self.app)
         self.assertIn("gotoFeature", self.app)
-        self.assertIn('$("hub-search").oninput = renderHub', self.app)
-
-    def test_every_hub_tile_targets_real_tab_and_anchor(self):
-        block = re.search(r"var FEATURES = \[(.*?)\];", self.app, re.S)
-        self.assertIsNotNone(block, "FEATURES array missing")
-        tiles = re.findall(r'"([^"]+)"', block.group(1))
-        self.assertGreaterEqual(len(tiles), 20)
-        tabs = {"status", "devices", "wan", "wifi", "system", "quickset"}
-        titles = []
-        for tile in tiles:
-            parts = tile.split("|")
-            self.assertEqual(len(parts), 4, tile)
-            tab, anchor, title, _desc = parts
-            self.assertIn(tab, tabs, tile)
-            titles.append(title)
-            if tab == "quickset":
-                self.assertEqual(anchor, "./quickset.html")
-            else:
-                self.assertIn(anchor, self.ids, f"hub anchor missing: {tile}")
-        joined = " ".join(titles)
-        for needle in ("Speed Limits", "Static IP", "Blocked", "Internet (WAN)",
-                       "Port Forwarding", "UPnP", "DDNS", "Wi-Fi Name",
-                       "Guest Wi-Fi", "WPS", "Wi-Fi Schedule", "Operating Mode",
-                       "LAN, DHCP & DNS", "Admin Password", "MAC Filter",
-                       "Parental", "Time Zone", "System Log", "Backup",
-                       "Firmware", "Quick Setup"):
-            self.assertIn(needle, joined)
+        self.assertNotIn("feature-hub", self.index)
 
     def test_clearer_nav_labels(self):
-        for label in ("Status", "Internet", "Wireless", "LAN", "DHCP Server",
-                      "Connected Devices", "Port Forwarding", "Parental Controls",
-                      "Security", "System Tools"):
+        for label in ("Network Map", "Internet", "Wireless", "DNS / Ad-Block",
+                      "Guest Network", "Devices / QoS + DHCP",
+                      "NAT Forwarding / DDNS", "Security / Parental Controls",
+                      "System Tools", "wan-client-preview"):
             self.assertIn(label, self.index)
 
 
@@ -82,6 +58,7 @@ class TestControlsWired(unittest.TestCase):
             # WAN PPPoE / static / DHCP / MAC clone
             "wan-type", "wan-user", "wan-pass", "wan-ip", "wan-mask", "wan-gw",
             "wan-dns1", "wan-dns2", "wan-mac-mode", "wan-mac-val", "btn-save-wan",
+            "wan-client-name",
             # WiFi SSID/pass/channel/bandwidth/guest/WPS/schedule/power
             "wf-en", "wf-ssid", "wf-sec", "wf-pwd", "wf-hide", "wf-iso",
             "wf-mode", "wf-ch", "wf-bw", "wf-pwr", "wps-en", "btn-wps-pbc",
@@ -163,13 +140,13 @@ class TestControlsWired(unittest.TestCase):
 class TestVersionAndSize(unittest.TestCase):
     def test_version_bumped_everywhere(self):
         for name in ("index.html", "login.html"):
-            self.assertIn("v1.5.0", read(name), name)
+            self.assertIn("v3.0.0", read(name), name)
         for name in ("index.html", "login.html", "quickset.html"):
             txt = read(name)
-            self.assertIn("?v=150", txt, name)
+            self.assertIn("?v=300", txt, name)
             self.assertNotIn("?v=130", txt, name)
             self.assertNotIn("v1.3.0", txt, name)
-        self.assertIn("tenda-f6-shell-v150", read("sw.js"))
+        self.assertIn("tenda-f6-shell-v300", read("sw.js"))
 
     def test_overlay_fits_v120_base_romfs_capacity(self):
         base = ROOT / "out" / "tenda-f6-minimal-os-v1.2.0.bin"
@@ -212,11 +189,11 @@ class TestNightModeAndTealTheme(unittest.TestCase):
         self.assertIn('id="btn-theme"', login)
         self.assertIn("cw-theme", login)
 
-    def test_dark_theme_css_and_teal_palette(self):
+    def test_dark_theme_css_and_linksys_palette(self):
         css = read("style.css")
         self.assertIn("[data-theme=dark]", css)
-        self.assertIn("#0091da", css)  # standard-router blue primary
-        self.assertIn("#172636", css)  # navy sidebar
+        self.assertIn("#6666cc", css)  # classic Linksys purple primary
+        self.assertNotIn("#009e96", css)  # old teal primary gone
         self.assertIn("nav-goto", read("index.html"))
         self.assertNotIn("#e4002b", css)  # old crimson primary gone
 
@@ -240,3 +217,99 @@ class TestBridgeExposureWarning(unittest.TestCase):
 
     def test_quickset_labels_exposure(self):
         self.assertIn("Main Router Sees All Devices", self.quick)
+
+class TestMercusysBehaviorV180(unittest.TestCase):
+    def test_quick_setup_basic_advanced_tabs(self):
+        idx=read("index.html")
+        for t in ('>Quick Setup</a>','id="mode-basic"','id="mode-advanced"'):
+            self.assertIn(t,idx)
+    def test_interactive_network_map(self):
+        idx=read("index.html");app=read("app.js")
+        for t in ('data-map="internet"','data-map="router"','data-map="clients"','id="map-detail"'):
+            self.assertIn(t,idx)
+        self.assertIn("function mapDetail",app)
+    def test_quick_setup_wizard_steps(self):
+        q=read("quickset.html")
+        for t in ('1. Internet','2. Wireless','3. Summary','id="wz-next"','id="wz-back"','id="wz-summary"','>Finish</button>'):
+            self.assertIn(t,q)
+
+
+class TestFactoryDefaults(unittest.TestCase):
+    def test_defaults_values(self):
+        import build_minimal_os as bmo
+        v = bmo.FACTORY_DEFAULT_VALUES
+        self.assertEqual(v["wan0_proto"], "static")
+        self.assertEqual(v["wan0_ipaddr"], "192.168.0.2")
+        self.assertEqual(v["wan0_gateway"], "192.168.0.1")
+        self.assertEqual(v["wan0_dns"], "94.140.14.14 94.140.15.15")
+        self.assertEqual(v["lan_ipaddr"], "192.168.1.1")
+        self.assertEqual(v["dhcp_start"], "192.168.1.100")
+        self.assertEqual(v["dhcp_end"], "192.168.1.249")
+        self.assertEqual(v["lan_lease"], "7200")  # 120 minutes
+        self.assertTrue(v["restart_time"].startswith("4:00"))
+        # UI mirrors the factory defaults
+        idx = read("index.html")
+        for s in ("192.168.0.2", "192.168.1.1", "192.168.1.249", "94.140.14.14"):
+            self.assertIn(s, idx)
+
+
+class TestDnsUpstreamPort5353(unittest.TestCase):
+    def test_patch_sequence(self):
+        import build_minimal_os as bmo
+        self.assertEqual(len(bmo.DNS5353_STOCK_SEQ), len(bmo.DNS5353_PATCHED_SEQ))
+        self.assertEqual((42 << 7) - 23, 5353)
+        # Patched sequence must not contain the old li v0,53 and must keep
+        # sin_family/sin_len/sin_port stores.
+        self.assertNotIn(bytes.fromhex("6a35"), bmo.DNS5353_PATCHED_SEQ)
+        for store in ("c459", "c478", "cc4d"):
+            self.assertIn(bytes.fromhex(store), bmo.DNS5353_PATCHED_SEQ)
+
+    def test_patch_applies_to_v200_bin_and_keeps_listen_53(self):
+        import build_minimal_os as bmo
+        base = ROOT / "out" / "tenda-f6-minimal-os-v2.0.0.bin"
+        if not base.exists():
+            self.skipTest("v2.0.0 base bin not present")
+        ecos = bmo.parse_input_firmware(base.read_bytes()).ecos_bin
+        patched = bmo.patch_dns_upstream_port_5353(ecos)
+        off = bmo.DNS5353_PATCH_OFF
+        self.assertEqual(patched[off:off + 38], bmo.DNS5353_PATCHED_SEQ)
+        self.assertEqual(patched[0x02A67A:0x02A67C], bytes.fromhex("6d35"))  # listen li a1,53
+        diffs = [i for i in range(len(ecos)) if ecos[i] != patched[i]]
+        self.assertTrue(all(off <= i < off + 38 for i in diffs))
+
+
+class TestClientName(unittest.TestCase):
+    """Client Name: custom upstream DHCP hostname, default Unknown."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = read("index.html")
+        cls.app = read("app.js")
+
+    def test_ui_field_default_unknown(self):
+        self.assertIn('id="wan-client-name"', self.index)
+        self.assertIn("Client Name", self.index)
+        self.assertIn('placeholder="Unknown"', self.index)
+        self.assertIn('maxlength="32"', self.index)
+
+    def test_validation_and_save_wiring(self):
+        self.assertIn(r"/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,30}[A-Za-z0-9])?$/", self.app)
+        self.assertIn('|| "Unknown"', self.app)
+        for field in ("wanHostName", "wan_hostname"):
+            self.assertIn(field, self.app)
+
+    def test_builder_default_and_loader(self):
+        import build_minimal_os as bmo
+        self.assertEqual(bmo.FACTORY_DEFAULT_VALUES["wan0_hostname"], "Unknown")
+        self.assertEqual(bmo.FACTORY_DEFAULT_ENTRIES["wan0_hostname"], (0x19BD68, 0x284ECC))
+        # Synthetic already-'router'-patched image: loader must revert to
+        # stock (reads wan0_hostname), not stay hard-coded.
+        import struct
+        buf = bytearray(0x285000)
+        buf[0x17129B:0x1712A3] = b"\x00router\x00"
+        buf[0x00D384:0x00D388] = struct.pack(">I", 0x8017169C)
+        buf[0x00CFB0:0x00CFC6] = bytes.fromhex("b2f565006500650067022a01b0dbb2f2650065006500")
+        out = bmo.patch_upstream_hostname_customizable(bytes(buf))
+        self.assertEqual(out[0x00D384:0x00D388], struct.pack(">I", 0x801695E8))
+        self.assertEqual(out[0x00CFB0:0x00CFC6],
+                         bytes.fromhex("b4f518009059650067022a01b0dbb4f2180090596500"))

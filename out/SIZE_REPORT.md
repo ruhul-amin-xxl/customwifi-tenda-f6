@@ -7,23 +7,23 @@
 | Region | Offset Range | Size | Status |
 |---|---|---:|---|
 | Realtek Bootcode + HW RF Calibration (`HW_WLAN0_*`) | `0x000000` – `0x007FFF` | 32.00 KiB (32,768 B) | Preserved untouched |
-| **Minimal OS Firmware (`cs6c` burn region)** | `0x008000` – `0x0C2C01` | **747.00 KiB (764,930 B)** | **FITS (within 928 KiB safety ceiling)** |
-| Free flash margin before top 64 KiB NVRAM ceiling (`0x0F0000`) | `0x0C2C02` – `0x0EFFFF` | **181.00 KiB (185,342 B)** | Headroom |
+| **Minimal OS Firmware (`cs6c` burn region)** | `0x008000` – `0x0C3001` | **748.00 KiB (765,954 B)** | **FITS (within 928 KiB safety ceiling)** |
+| Free flash margin before top 64 KiB NVRAM ceiling (`0x0F0000`) | `0x0C3002` – `0x0EFFFF` | **180.00 KiB (184,318 B)** | Headroom |
 | Top 64 KiB Reserved (`nvram` / `envram` / `snvram` config) | `0x0F0000` – `0x0FFFFF` | 64.00 KiB (65,536 B) | Preserved untouched |
 
 ## 2. Stock vs. Minimal OS Comparison
 
 - **Base stock binary**: `US_F3V3.0re_V12.01.01.63_multi_TDE01.bin`
 - **Output image**: `tenda-f6-minimal-os.bin`
-- **Output SHA-256**: `069d3eaea878d2ab4da16a614f36fcef3a028e0b98bef5862207a8fbd603ea2e`
+- **Output SHA-256**: `b85d0e05ed75024d806c8ef41a391e47eeb3d8368333f67db440d0540b890528`
 
 | Metric | Stock Firmware | Minimal OS | Delta |
 |---|---:|---:|---:|
-| Flashable `.bin` (`RTK0` padded to 4 KiB sector) | 905,216 B (884.00 KiB) | 765,952 B (748.00 KiB) | **-139,264 B (136.00 KiB saved)** |
-| Burned `cs6c` payload (`burnAddr=0x8000`) | 903,170 B (882.00 KiB) | 764,930 B (747.00 KiB) | **-138,240 B (135.00 KiB saved)** |
+| Flashable `.bin` (`RTK0` padded to 4 KiB sector) | 905,216 B (884.00 KiB) | 770,048 B (752.00 KiB) | **-135,168 B (132.00 KiB saved)** |
+| Burned `cs6c` payload (`burnAddr=0x8000`) | 903,170 B (882.00 KiB) | 765,954 B (748.00 KiB) | **-137,216 B (134.00 KiB saved)** |
 | MIPS LZMA decompressor stub | 10,248 B | 10,248 B | 0 B (relocated) |
-| LZMA compressed eCos + UI stream | 892,674 B (871.75 KiB) | 754,367 B (736.69 KiB) | **-138,307 B** |
-| Embedded Web UI (uncompressed ROMFS) | 910,296 B (888.96 KiB, 68 files) | 198,960 B (194.30 KiB, 15 files) | **-711,336 B (-78.1%)** |
+| LZMA compressed eCos + UI stream | 892,674 B (871.75 KiB) | 755,650 B (737.94 KiB) | **-137,024 B** |
+| Embedded Web UI (uncompressed ROMFS) | 910,296 B (888.96 KiB, 68 files) | 188,255 B (183.84 KiB, 14 files) | **-722,041 B (-79.3%)** |
 | eCos 3.0 kernel + TCP/IP + `rtl8192cd` (8192ER) + GoAhead (uncompressed) | 1,899,258 B (1854.74 KiB) | 1,899,258 B (1854.74 KiB) | 0 B (byte-for-byte invariant) |
 
 ## 3. Stock Web UI Breakdown Removed
@@ -41,22 +41,21 @@
 
 | Web Path | Uncompressed Size | ROMFS Offset |
 |---|---:|---|
-| `/app.js` | 84,303 B (82.33 KiB) | `0x1A6700` |
-| `/crypto.js` | 8,183 B (7.99 KiB) | `0x1BB050` |
-| `/favicon.ico` | 198 B (0.19 KiB) | `0x1BD048` |
-| `/icon-512.png` | 2,590 B (2.53 KiB) | `0x1BD110` |
-| `/icon.png` | 813 B (0.79 KiB) | `0x1BDB30` |
-| `/index.html` | 60,986 B (59.56 KiB) | `0x1BDE60` |
-| `/login.html` | 4,779 B (4.67 KiB) | `0x1CCC9C` |
-| `/loginerror.html` | 112 B (0.11 KiB) | `0x1CDF48` |
-| `/loginsuccess.html` | 110 B (0.11 KiB) | `0x1CDFBC` |
-| `/manifest.json` | 595 B (0.58 KiB) | `0x1CE02C` |
-| `/network-diagnose.html` | 110 B (0.11 KiB) | `0x1CE280` |
-| `/quickset.html` | 12,786 B (12.49 KiB) | `0x1CE2F0` |
-| `/redirect_set_wlsec.asp` | 113 B (0.11 KiB) | `0x1D14E4` |
-| `/style.css` | 21,854 B (21.34 KiB) | `0x1D1558` |
-| `/sw.js` | 1,428 B (1.39 KiB) | `0x1D6AB8` |
-| **Total Minimal UI (15 files)** | **198,960 B (194.30 KiB)** | — |
+| `/app.js` | 83,703 B (81.74 KiB) | `0x1A66F0` |
+| `/crypto.js` | 7,335 B (7.16 KiB) | `0x1BADE8` |
+| `/favicon.ico` | 198 B (0.19 KiB) | `0x1BCA90` |
+| `/icon.png` | 813 B (0.79 KiB) | `0x1BCB58` |
+| `/index.html` | 49,333 B (48.18 KiB) | `0x1BCE88` |
+| `/login.html` | 5,169 B (5.05 KiB) | `0x1C8F40` |
+| `/loginerror.html` | 112 B (0.11 KiB) | `0x1CA374` |
+| `/loginsuccess.html` | 110 B (0.11 KiB) | `0x1CA3E8` |
+| `/manifest.json` | 390 B (0.38 KiB) | `0x1CA458` |
+| `/network-diagnose.html` | 110 B (0.11 KiB) | `0x1CA5E0` |
+| `/quickset.html` | 12,735 B (12.44 KiB) | `0x1CA650` |
+| `/redirect_set_wlsec.asp` | 113 B (0.11 KiB) | `0x1CD810` |
+| `/style.css` | 27,009 B (26.38 KiB) | `0x1CD884` |
+| `/sw.js` | 1,125 B (1.10 KiB) | `0x1D4208` |
+| **Total Minimal UI (14 files)** | **188,255 B (183.84 KiB)** | — |
 
 ## 5. Why Linux Could Not Fit (Reference Ceiling)
 
