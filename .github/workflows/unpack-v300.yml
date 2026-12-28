@@ -1,0 +1,20 @@
+name: unpack-v300
+on:
+  push:
+    paths: ['tenda-v300-upload.zip']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack v3.0.0
+        run: |
+          unzip -o tenda-v300-upload.zip
+          rm -f tenda-v300-upload.zip .github/workflows/unpack-v300.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Release v3.0.0: Linksys-style UI, Client Name (default Unknown), screenshots"
+          git push
